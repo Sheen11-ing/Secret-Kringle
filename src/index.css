@@ -1404,3 +1404,40 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* Festive Tree, Reindeer & Santa Artwork */
+.festive-svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px rgba(27, 67, 50, 0.12));
+  transition: transform 0.25s ease;
+}
+
+.festive-svg:hover {
+  transform: translateY(-2px);
+}
+
+.hero-characters-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+  padding: 0.65rem 1.1rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.cta-characters-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.hub-festive-duo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}

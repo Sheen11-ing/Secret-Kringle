@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, Info, Sparkles, Wand2 } from 'lucide-react';
 import Button from '../components/Button';
+import { SantaArt } from '../components/FestiveArt';
 import { useAuth } from '../context/AuthContext';
 import { getGiftSuggestions } from '../services/giftAssistantService';
 import { getMyGroups } from '../services/groupService';
@@ -109,18 +110,21 @@ export default function GiftAssistant() {
     <section className="page-section">
       <div className="container">
         <div className="page-header-row">
-          <div>
-            <span className="pill pill-gold">
-              <Sparkles size={14} />
-              Signature Feature • Demo Mode
-            </span>
-            <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
-              Santa&apos;s AI Gift Assistant
-            </h1>
-            <p className="muted-copy">
-              Get 3–5 budget-friendly gift recommendations tailored to your recipient&apos;s
-              hobbies, preferences, and wishlist.
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <SantaArt size={72} />
+            <div>
+              <span className="pill pill-gold">
+                <Sparkles size={14} />
+                Signature Feature • Demo Mode
+              </span>
+              <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
+                Santa&apos;s AI Gift Assistant
+              </h1>
+              <p className="muted-copy">
+                Get 3–5 budget-friendly gift recommendations tailored to your recipient&apos;s
+                hobbies, preferences, and wishlist.
+              </p>
+            </div>
           </div>
         </div>
 

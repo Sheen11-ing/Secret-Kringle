@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import Button from '../components/Button';
+import { ChristmasTreeArt, ReindeerArt, SantaArt } from '../components/FestiveArt';
 import { BRAND } from '../config/brand';
 
 const STEPS = [
@@ -109,6 +110,12 @@ export default function Landing() {
                 <CheckCircle2 size={16} color="#1b4332" />
                 Built for distant friends &amp; family
               </span>
+            </div>
+
+            <div className="hero-characters-strip" aria-hidden="true">
+              <ChristmasTreeArt size={56} />
+              <ReindeerArt size={56} />
+              <SantaArt size={56} />
             </div>
           </div>
 
@@ -223,6 +230,11 @@ export default function Landing() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
           <div className="cta-band">
+            <div className="cta-characters-row" aria-hidden="true">
+              <ChristmasTreeArt size={64} />
+              <SantaArt size={68} />
+              <ReindeerArt size={64} />
+            </div>
             <h2>Ready to Sort Your Secret Santa?</h2>
             <p>
               Start a festive group in under a minute, invite your friends or family, and let{' '}
