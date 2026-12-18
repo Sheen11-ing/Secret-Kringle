@@ -1441,3 +1441,44 @@ img {
   align-items: center;
   gap: 0.6rem;
 }
+
+/* Scenic Background Artwork */
+.app-main {
+  position: relative;
+}
+
+.app-content-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hero-backdrop-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.app-winter-bg {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 240px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.app-winter-bg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
