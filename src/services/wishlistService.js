@@ -1,18 +1,44 @@
+import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
 import { loadDb, saveDb } from './storage';
 
 export async function getMyWishlist(userId) {
   if (!userId) return [];
+
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    const items = unwrapGraphql(
+      await client.models.WishlistItem.list({
+        filter: { ownerId: { eq: userId } },
+      }),
+      'Could not load your wishlist.'
+    );
+    return (items || []).map((item) => ({
+      id: item.id,
+      ownerId: item.ownerId,
+      title: item.title,
+      price: item.price ?? null,
+      link: item.link || '',
+      description: item.description || '',
+      preference: item.preference || 'General',
+    }));
+  }
+
   const db = loadDb();
   return db.wishlists[userId] || [];
 }
 
-/**
- * Retrieves a recipient's wishlist ONLY if the requester is authorized
- * (either viewing their own wishlist or assigned to that recipient in the group).
- */
 export async function getAuthorizedRecipientWishlist(groupId, requesterId, targetUserId) {
   if (!requesterId || !targetUserId) {
     throw new Error('Authorization details missing.');
+  }
+
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    const items = unwrapGraphql(
+      await client.queries.getAuthorizedRecipientWishlist({ groupId, targetUserId }),
+      'Could not load recipient wishlist.'
+    );
+    return items || [];
   }
 
   const db = loadDb();
@@ -39,13 +65,43 @@ export async function saveWishlistItem(userId, item) {
   }
 
   const title = item.title?.trim();
-  const price = item.price !== '' && item.price !== undefined ? Number(item.price) : null;
+  const price = item.price !== '' && item.price !== undefined && item.price !== null ? Number(item.price) : null;
 
   if (!title) {
     throw new Error('Please enter a gift name.');
   }
   if (price !== null && (Number.isNaN(price) || price < 0)) {
     throw new Error('Estimated price must be a positive number.');
+  }
+
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    if (item.id) {
+      unwrapGraphql(
+        await client.models.WishlistItem.update({
+          id: item.id,
+          title,
+          price,
+          link: item.link?.trim() || '',
+          description: item.description?.trim() || '',
+          preference: item.preference?.trim() || 'General',
+        }),
+        'Could not update wishlist item.'
+      );
+    } else {
+      unwrapGraphql(
+        await client.models.WishlistItem.create({
+          ownerId: userId,
+          title,
+          price,
+          link: item.link?.trim() || '',
+          description: item.description?.trim() || '',
+          preference: item.preference?.trim() || 'General',
+        }),
+        'Could not save wishlist item.'
+      );
+    }
+    return getMyWishlist(userId);
   }
 
   const db = loadDb();
@@ -74,6 +130,16 @@ export async function saveWishlistItem(userId, item) {
 
 export async function deleteWishlistItem(userId, itemId) {
   if (!userId) throw new Error('Please log in first.');
+
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    unwrapGraphql(
+      await client.models.WishlistItem.delete({ id: itemId }),
+      'Could not remove wishlist item.'
+    );
+    return getMyWishlist(userId);
+  }
+
   const db = loadDb();
   const existingList = db.wishlists[userId] || [];
   db.wishlists[userId] = existingList.filter((item) => item.id !== itemId);

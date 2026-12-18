@@ -1,3 +1,5 @@
+import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
+
 const GIFT_CATALOG = [
   {
     keywords: ['coffee', 'espresso', 'tea', 'matcha', 'drink', 'mug'],
@@ -73,10 +75,6 @@ const FALLBACK_SUGGESTIONS = [
   },
 ];
 
-/**
- * Generates 3–5 budget-respecting gift suggestions.
- * Clearly marked as demo/mock data until Amazon Bedrock + Lambda is connected.
- */
 export async function getGiftSuggestions({
   interests = '',
   hobbies = '',
@@ -86,8 +84,23 @@ export async function getGiftSuggestions({
   category = 'Any',
 }) {
   const numericBudget = Math.max(10, Number(budget) || 30);
-  const combinedText = `${interests} ${hobbies} ${preferences} ${wishlistSummary} ${category}`.toLowerCase();
 
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    return unwrapGraphql(
+      await client.queries.getGiftSuggestions({
+        interests,
+        hobbies,
+        preferences,
+        wishlistSummary,
+        budget: numericBudget,
+        category,
+      }),
+      'Could not fetch gift recommendations.'
+    );
+  }
+
+  const combinedText = `${interests} ${hobbies} ${preferences} ${wishlistSummary} ${category}`.toLowerCase();
   if (!combinedText.trim() && !interests.trim()) {
     throw new Error('Please share at least one interest, hobby, or wishlist note for Santa’s assistant.');
   }

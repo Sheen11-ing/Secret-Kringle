@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { isAwsBackendEnabled } from '../services/amplifyClient';
 import {
+  confirmSignUpCode as serviceConfirmSignUp,
   getCurrentUser,
+  resendConfirmationCode as serviceResendCode,
   signIn as serviceSignIn,
   signInAsDemoUser as serviceDemoSignIn,
   signOut as serviceSignOut,
@@ -35,9 +38,23 @@ export function AuthProvider({ children }) {
   }
 
   async function signUp(payload) {
-    const created = await serviceSignUp(payload);
-    setUser(created);
-    return created;
+    const result = await serviceSignUp(payload);
+    if (!result?.needsConfirmation) {
+      setUser(result);
+    }
+    return result;
+  }
+
+  async function confirmSignUp(payload) {
+    const loggedIn = await serviceConfirmSignUp(payload);
+    if (loggedIn?.id) {
+      setUser(loggedIn);
+    }
+    return loggedIn;
+  }
+
+  async function resendCode(email) {
+    await serviceResendCode(email);
   }
 
   async function signInDemo(userId) {
@@ -64,8 +81,11 @@ export function AuthProvider({ children }) {
         user,
         loading,
         isAuthenticated: Boolean(user),
+        isAwsBackendEnabled,
         signIn,
         signUp,
+        confirmSignUp,
+        resendCode,
         signInDemo,
         signOut,
         updateProfile,

@@ -4,6 +4,7 @@ import { AlertCircle, Info, Sparkles, Wand2 } from 'lucide-react';
 import Button from '../components/Button';
 import { SantaArt } from '../components/FestiveArt';
 import { useAuth } from '../context/AuthContext';
+import { isAwsBackendEnabled } from '../services/amplifyClient';
 import { getGiftSuggestions } from '../services/giftAssistantService';
 import { getMyGroups } from '../services/groupService';
 import { getMyAssignment } from '../services/santaService';
@@ -115,7 +116,13 @@ export default function GiftAssistant() {
             <div>
               <span className="pill pill-gold">
                 <Sparkles size={14} />
-                Signature Feature • Demo Mode
+                {result
+                  ? result.isMock
+                    ? 'Signature Feature • Demo Mode'
+                    : 'Signature Feature • Amazon Bedrock'
+                  : isAwsBackendEnabled
+                    ? 'Signature Feature • AWS Lambda Ready'
+                    : 'Signature Feature • Demo Mode'}
               </span>
               <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
                 Santa&apos;s AI Gift Assistant
@@ -131,9 +138,17 @@ export default function GiftAssistant() {
         <div className="alert alert-info" role="note">
           <Info size={18} />
           <span>
-            <strong>Demo Content Notice:</strong> Gift suggestions currently come from a local mock
-            service (<code>giftAssistantService.js</code>). When your backend connects Amazon
-            Bedrock + AWS Lambda, this UI will automatically use real AI responses.
+            {result?.isMock === false ? (
+              <>
+                <strong>Live AI Active:</strong> {result.sourceLabel}
+              </>
+            ) : (
+              <>
+                <strong>Demo Content Notice:</strong>{' '}
+                {result?.sourceLabel ||
+                  'Gift suggestions currently use demo/fallback recommendations until Amazon Bedrock is enabled in AWS.'}
+              </>
+            )}
           </span>
         </div>
 
@@ -264,7 +279,9 @@ export default function GiftAssistant() {
                     Recommendations {form.recipientName ? `for ${form.recipientName}` : ''} (Max $
                     {result.budget})
                   </h2>
-                  <span className="pill pill-gold">Demo Suggestions</span>
+                  <span className={`pill ${result.isMock ? 'pill-gold' : 'pill-forest'}`}>
+                    {result.isMock ? 'Demo Suggestions' : 'Bedrock AI'}
+                  </span>
                 </div>
 
                 <div className="ai-results-stack">

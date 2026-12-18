@@ -1,3 +1,4 @@
+import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
 import { loadDb, saveDb } from './storage';
 
 function isExcluded(giverId, receiverId, exclusions) {
@@ -18,10 +19,6 @@ function shuffleArray(items) {
   return copy;
 }
 
-/**
- * Finds a valid 1-to-1 Secret Santa assignment using backtracking with
- * most-constrained-first ordering so valid draws succeed reliably.
- */
 function findValidMatching(participantIds, exclusions) {
   const candidatesByGiver = {};
   for (const giver of participantIds) {
@@ -61,11 +58,15 @@ function findValidMatching(participantIds, exclusions) {
   return backtrack(0) ? assignment : null;
 }
 
-/**
- * Generates Secret Santa assignments on the service/backend side.
- * Returns only metadata — never returns the full assignment map to the UI.
- */
 export async function generateDraw(groupId, organizerId) {
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    return unwrapGraphql(
+      await client.mutations.generateDraw({ groupId }),
+      'Could not generate Secret Santa draw.'
+    );
+  }
+
   const db = loadDb();
   const group = db.groups.find((g) => g.id === groupId);
   if (!group) {
@@ -108,12 +109,17 @@ export async function generateDraw(groupId, organizerId) {
   };
 }
 
-/**
- * Privately retrieves ONLY the authenticated user's assigned recipient.
- */
 export async function getMyAssignment(groupId, currentUserId) {
   if (!currentUserId) {
     throw new Error('Authentication required to view your Secret Santa match.');
+  }
+
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    return unwrapGraphql(
+      await client.queries.getMyAssignment({ groupId }),
+      'Could not retrieve your Secret Santa assignment.'
+    );
   }
 
   const db = loadDb();
@@ -153,12 +159,15 @@ export async function getMyAssignment(groupId, currentUserId) {
   };
 }
 
-/**
- * Controlled reassignment when a participant drops out AFTER matches are revealed.
- * Preserves all unaffected participants' existing assignments by splicing the cycle:
- *   prevGiver -> droppedUser -> nextReceiver   becomes   prevGiver -> nextReceiver.
- */
 export async function handleDropoutReassignment(groupId, organizerId, droppedUserId) {
+  if (isAwsBackendEnabled) {
+    const client = getDataClient();
+    return unwrapGraphql(
+      await client.mutations.handleDropoutReassignment({ groupId, droppedUserId }),
+      'Could not reassign dropped participant.'
+    );
+  }
+
   const db = loadDb();
   const group = db.groups.find((g) => g.id === groupId);
   if (!group) throw new Error('Group not found.');
