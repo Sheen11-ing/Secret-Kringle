@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Amplify local artifacts (backend source in amplify/ is tracked separately)
+.amplify/
+amplify_outputs.json
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
