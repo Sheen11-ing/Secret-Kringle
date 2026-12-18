@@ -14,6 +14,7 @@ import {
   UserX,
 } from 'lucide-react';
 import Button from '../components/Button';
+import { ReindeerArt, SantaArt } from '../components/FestiveArt';
 import WishlistCard from '../components/WishlistCard';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -273,17 +274,20 @@ export default function SecretSanta() {
         {/* Private Assignment Reveal Box */}
         <div className="card santa-reveal-card" style={{ marginBottom: '1.75rem' }}>
           <div className="santa-reveal-header">
-            <div>
-              <span className={`pill ${isCompleted ? 'pill-forest' : 'pill-gold'}`}>
-                {isCompleted ? 'Draw Completed' : 'Draw Pending'}
-              </span>
-              <h2 style={{ fontSize: '1.45rem', marginTop: '0.6rem', marginBottom: '0.25rem' }}>
-                Your Secret Santa Recipient — {group.name}
-              </h2>
-              <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
-                Privacy guarantee: <code>getMyAssignment()</code> only fetches the match belonging to{' '}
-                <strong>{user.name}</strong>.
-              </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+              {isCompleted ? <SantaArt size={72} /> : <ReindeerArt size={72} />}
+              <div>
+                <span className={`pill ${isCompleted ? 'pill-forest' : 'pill-gold'}`}>
+                  {isCompleted ? 'Draw Completed' : 'Draw Pending'}
+                </span>
+                <h2 style={{ fontSize: '1.45rem', marginTop: '0.6rem', marginBottom: '0.25rem' }}>
+                  Your Secret Santa Recipient — {group.name}
+                </h2>
+                <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
+                  Privacy guarantee: <code>getMyAssignment()</code> only fetches the match belonging to{' '}
+                  <strong>{user.name}</strong>.
+                </p>
+              </div>
             </div>
 
             {isCompleted && (

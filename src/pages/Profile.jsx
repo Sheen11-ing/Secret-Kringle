@@ -7,7 +7,7 @@ import { getDemoAccounts } from '../services/authService';
 import { resetMockDb } from '../services/storage';
 
 export default function Profile() {
-  const { user, updateProfile, signInDemo, signOut } = useAuth();
+  const { user, updateProfile, signInDemo, signOut, isAwsBackendEnabled } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
@@ -144,50 +144,65 @@ export default function Profile() {
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div>
-              <span className="pill pill-gold">Demo Testing Helper</span>
-              <h2 style={{ fontSize: '1.3rem', marginTop: '0.65rem', marginBottom: '0.4rem' }}>
-                Switch Participant Account
-              </h2>
-              <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
-                Test privacy rules by switching to another member in the demo group—each user only
-                ever sees their own Secret Santa match.
-              </p>
-            </div>
+            {isAwsBackendEnabled ? (
+              <div>
+                <span className="pill pill-forest">AWS Amplify Connected</span>
+                <h2 style={{ fontSize: '1.3rem', marginTop: '0.65rem', marginBottom: '0.4rem' }}>
+                  Amazon Cognito Session
+                </h2>
+                <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
+                  You are signed in via Amazon Cognito. Your profile and group permissions are
+                  verified server-side with DynamoDB and AppSync.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <span className="pill pill-gold">Demo Testing Helper</span>
+                  <h2 style={{ fontSize: '1.3rem', marginTop: '0.65rem', marginBottom: '0.4rem' }}>
+                    Switch Participant Account
+                  </h2>
+                  <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
+                    Test privacy rules by switching to another member in the demo group—each user
+                    only ever sees their own Secret Santa match.
+                  </p>
+                </div>
 
-            <div className="demo-account-list">
-              {demoAccounts.map((acc) => {
-                const isCurrent = acc.id === user?.id;
-                return (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    className={`demo-account-item ${isCurrent ? 'active' : ''}`}
-                    onClick={() => handleSwitchAccount(acc.id)}
-                  >
-                    <span className="demo-avatar" style={{ backgroundColor: acc.avatarColor || '#1b4332' }}>
-                      <UserCog size={15} />
-                    </span>
-                    <span style={{ textAlign: 'left', flex: 1 }}>
-                      <strong style={{ display: 'block', fontSize: '0.92rem' }}>{acc.name}</strong>
-                      <small style={{ color: 'var(--color-text-muted)' }}>
-                        {acc.city || acc.email}
-                      </small>
-                    </span>
-                    <span className="pill pill-forest" style={{ fontSize: '0.74rem' }}>
-                      {isCurrent ? 'Active' : 'Switch'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                <div className="demo-account-list">
+                  {demoAccounts.map((acc) => {
+                    const isCurrent = acc.id === user?.id;
+                    return (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        className={`demo-account-item ${isCurrent ? 'active' : ''}`}
+                        onClick={() => handleSwitchAccount(acc.id)}
+                      >
+                        <span className="demo-avatar" style={{ backgroundColor: acc.avatarColor || '#1b4332' }}>
+                          <UserCog size={15} />
+                        </span>
+                        <span style={{ textAlign: 'left', flex: 1 }}>
+                          <strong style={{ display: 'block', fontSize: '0.92rem' }}>{acc.name}</strong>
+                          <small style={{ color: 'var(--color-text-muted)' }}>
+                            {acc.city || acc.email}
+                          </small>
+                        </span>
+                        <span className="pill pill-forest" style={{ fontSize: '0.74rem' }}>
+                          {isCurrent ? 'Active' : 'Switch'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>
-              <Button type="button" variant="outline" size="sm" onClick={handleResetDemo}>
-                <RotateCcw size={15} />
-                Reset Sample Demo Data
-              </Button>
-            </div>
+                <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>
+                  <Button type="button" variant="outline" size="sm" onClick={handleResetDemo}>
+                    <RotateCcw size={15} />
+                    Reset Sample Demo Data
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

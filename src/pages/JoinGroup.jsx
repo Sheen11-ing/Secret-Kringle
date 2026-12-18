@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { joinGroup, lookupGroupByCode } from '../services/groupService';
 
 export default function JoinGroup() {
-  const { user } = useAuth();
+  const { user, isAwsBackendEnabled } = useAuth();
   const navigate = useNavigate();
 
   const [inviteCode, setInviteCode] = useState('');
@@ -94,9 +94,11 @@ export default function JoinGroup() {
                     Find Group
                   </Button>
                 </div>
-                <span className="field-hint">
-                  Demo codes to try: <strong>WINTER25</strong> or <strong>HEARTH26</strong>
-                </span>
+                {!isAwsBackendEnabled && (
+                  <span className="field-hint">
+                    Demo codes to try: <strong>WINTER25</strong> or <strong>HEARTH26</strong>
+                  </span>
+                )}
               </div>
             </form>
 

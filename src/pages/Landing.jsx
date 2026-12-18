@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import Button from '../components/Button';
+import { HeroWinterBackdrop } from '../components/FestiveArt';
 import { BRAND } from '../config/brand';
 
 const STEPS = [
@@ -68,7 +69,8 @@ export default function Landing() {
   return (
     <>
       <section className="hero-section">
-        <div className="container hero-grid">
+        <HeroWinterBackdrop />
+        <div className="container hero-grid" style={{ position: 'relative', zIndex: 1 }}>
           <div>
             <span className="pill pill-gold">
               <Snowflake size={15} />
