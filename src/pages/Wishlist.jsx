@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Heart, Lock, Plus, Save } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Heart, Lock, Plus, Save, ShoppingBag } from 'lucide-react';
 import Button from '../components/Button';
+import SantaLoader from '../components/SantaLoader';
 import WishlistCard from '../components/WishlistCard';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -123,10 +124,16 @@ export default function Wishlist() {
               joy.
             </p>
           </div>
-          <span className="pill pill-forest">
-            <Lock size={14} />
-            Visible only to your assigned Secret Santa
-          </span>
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="pill pill-forest">
+              <Lock size={14} />
+              Visible only to your assigned Secret Santa
+            </span>
+            <Button to="/shop" variant="outline" size="sm">
+              <ShoppingBag size={15} />
+              Browse Matching Products
+            </Button>
+          </div>
         </div>
 
         <div className="wishlist-layout">
@@ -230,7 +237,7 @@ export default function Wishlist() {
 
             {loading ? (
               <div className="card">
-                <p className="muted-copy">Loading your wishlist...</p>
+                <SantaLoader label="Loading your wishlist..." variant="inline" />
               </div>
             ) : items.length === 0 ? (
               <div className="card" style={{ textAlign: 'center', padding: '2.25rem 1.5rem' }}>

@@ -14,6 +14,7 @@ import SecretSanta from './pages/SecretSanta';
 import Wishlist from './pages/Wishlist';
 import PartyHub from './pages/PartyHub';
 import GiftAssistant from './pages/GiftAssistant';
+import Shop from './pages/Shop';
 import StagePlaceholder from './pages/StagePlaceholder';
 
 export default function App() {
@@ -97,6 +98,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/shop" element={<Shop />} />
             <Route
               path="*"
               element={

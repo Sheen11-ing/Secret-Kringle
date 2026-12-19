@@ -145,7 +145,7 @@ export default function Signup() {
                 />
               </div>
 
-              <Button type="submit" variant="primary" size="lg" disabled={submitting} className="btn-full">
+              <Button type="submit" variant="gold" size="lg" loading={submitting} className="btn-full">
                 <MailCheck size={18} />
                 {submitting ? 'Verifying...' : 'Confirm & Sign In'}
               </Button>
@@ -226,7 +226,7 @@ export default function Signup() {
                 </div>
               </div>
 
-              <Button type="submit" variant="primary" size="lg" disabled={submitting} className="btn-full">
+              <Button type="submit" variant="gold" size="lg" loading={submitting} className="btn-full">
                 <UserPlus size={18} />
                 {submitting ? 'Creating account...' : 'Create Account'}
               </Button>

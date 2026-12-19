@@ -1,16 +1,19 @@
 import { Outlet } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { AppWinterWatermark } from '../components/FestiveArt';
+import WinterAtmosphere from '../components/WinterAtmosphere';
+import PageTransition from '../components/PageTransition';
 
 export default function MainLayout() {
   return (
     <div className="app-shell">
+      <WinterAtmosphere />
       <Navbar />
       <main className="app-main">
-        <AppWinterWatermark />
         <div className="app-content-layer">
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </div>
       </main>
       <Footer />

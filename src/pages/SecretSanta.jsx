@@ -8,13 +8,14 @@ import {
   EyeOff,
   Gift,
   Lock,
+  ShoppingBag,
   Shuffle,
   Sparkles,
   Trash2,
   UserX,
 } from 'lucide-react';
 import Button from '../components/Button';
-import { ReindeerArt, SantaArt } from '../components/FestiveArt';
+import SantaLoader from '../components/SantaLoader';
 import WishlistCard from '../components/WishlistCard';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -191,7 +192,7 @@ export default function SecretSanta() {
       <section className="page-section">
         <div className="container">
           <div className="card">
-            <p className="muted-copy">Loading Secret Santa controls...</p>
+            <SantaLoader label="Loading your Secret Santa exchange..." variant="page" />
           </div>
         </div>
       </section>
@@ -274,20 +275,17 @@ export default function SecretSanta() {
         {/* Private Assignment Reveal Box */}
         <div className="card santa-reveal-card" style={{ marginBottom: '1.75rem' }}>
           <div className="santa-reveal-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-              {isCompleted ? <SantaArt size={72} /> : <ReindeerArt size={72} />}
-              <div>
-                <span className={`pill ${isCompleted ? 'pill-forest' : 'pill-gold'}`}>
-                  {isCompleted ? 'Draw Completed' : 'Draw Pending'}
-                </span>
-                <h2 style={{ fontSize: '1.45rem', marginTop: '0.6rem', marginBottom: '0.25rem' }}>
-                  Your Secret Santa Recipient — {group.name}
-                </h2>
-                <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
-                  Privacy guarantee: <code>getMyAssignment()</code> only fetches the match belonging to{' '}
-                  <strong>{user.name}</strong>.
-                </p>
-              </div>
+            <div>
+              <span className={`pill ${isCompleted ? 'pill-forest' : 'pill-gold'}`}>
+                {isCompleted ? 'Draw Completed' : 'Draw Pending'}
+              </span>
+              <h2 style={{ fontSize: '1.45rem', marginTop: '0.6rem', marginBottom: '0.25rem' }}>
+                Your Secret Santa Recipient — {group.name}
+              </h2>
+              <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
+                Privacy guarantee: <code>getMyAssignment()</code> only fetches the match belonging to{' '}
+                <strong>{user.name}</strong>.
+              </p>
             </div>
 
             {isCompleted && (
@@ -328,17 +326,28 @@ export default function SecretSanta() {
                     {myMatch.recipient.city || 'Remote'} • Budget: ${group.budget}
                   </small>
                 </div>
-                <Button
-                  to={`/gift-assistant?groupId=${group.id}&recipientName=${encodeURIComponent(
-                    myMatch.recipient.name
-                  )}&interests=${encodeURIComponent(myMatch.recipient.interests || '')}&budget=${
-                    group.budget
-                  }`}
-                  variant="gold"
-                >
-                  <Sparkles size={16} />
-                  Ask AI Gift Assistant
-                </Button>
+                <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+                  <Button
+                    to={`/gift-assistant?groupId=${group.id}&recipientName=${encodeURIComponent(
+                      myMatch.recipient.name
+                    )}&interests=${encodeURIComponent(myMatch.recipient.interests || '')}&budget=${
+                      group.budget
+                    }`}
+                    variant="gold"
+                  >
+                    <Sparkles size={16} />
+                    Ask AI Gift Assistant
+                  </Button>
+                  <Button
+                    to={`/shop?recipient=${encodeURIComponent(
+                      myMatch.recipient.name
+                    )}&budget=${encodeURIComponent(group.budget)}`}
+                    variant="outline"
+                  >
+                    <ShoppingBag size={16} />
+                    Shop for {myMatch.recipient.name.split(' ')[0]}
+                  </Button>
+                </div>
               </div>
 
               {myMatch.recipient.interests && (
@@ -359,7 +368,13 @@ export default function SecretSanta() {
               ) : (
                 <div className="wishlist-grid">
                   {matchWishlist.map((item) => (
-                    <WishlistCard key={item.id} item={item} />
+                    <WishlistCard
+                      key={item.id}
+                      item={item}
+                      showShopAction
+                      shopBudget={group.budget}
+                      recipientName={myMatch.recipient.name}
+                    />
                   ))}
                 </div>
               )}

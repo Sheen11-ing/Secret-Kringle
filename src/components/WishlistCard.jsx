@@ -1,7 +1,19 @@
-import { ExternalLink, Pencil, Tag, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, ShoppingBag, Tag, Trash2 } from 'lucide-react';
 import Button from './Button';
 
-export default function WishlistCard({ item, editable = false, onEdit, onDelete }) {
+export default function WishlistCard({
+  item,
+  editable = false,
+  onEdit,
+  onDelete,
+  showShopAction = false,
+  shopBudget,
+  recipientName,
+}) {
+  const shopUrl = `/shop?q=${encodeURIComponent(item.title)}${
+    shopBudget ? `&budget=${encodeURIComponent(shopBudget)}` : ''
+  }${recipientName ? `&recipient=${encodeURIComponent(recipientName)}` : ''}`;
+
   return (
     <article className="card card-interactive wishlist-card">
       <div className="wishlist-card-head">
@@ -37,6 +49,13 @@ export default function WishlistCard({ item, editable = false, onEdit, onDelete 
           <span className="field-hint">No link added</span>
         )}
 
+        {showShopAction && (
+          <Button to={shopUrl} variant="gold" size="sm">
+            <ShoppingBag size={14} />
+            Find This Gift
+          </Button>
+        )}
+
         {editable && (
           <div style={{ display: 'flex', gap: '0.45rem' }}>
             <Button variant="ghost" size="sm" onClick={() => onEdit(item)} aria-label={`Edit ${item.title}`}>
@@ -48,7 +67,7 @@ export default function WishlistCard({ item, editable = false, onEdit, onDelete 
               size="sm"
               onClick={() => onDelete(item.id)}
               aria-label={`Delete ${item.title}`}
-              style={{ color: 'var(--color-red)' }}
+              style={{ color: '#f4b6bc' }}
             >
               <Trash2 size={14} />
               Remove

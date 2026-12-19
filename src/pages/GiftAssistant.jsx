@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, Info, Sparkles, Wand2 } from 'lucide-react';
+import { AlertCircle, Info, ShoppingBag, Sparkles, Wand2 } from 'lucide-react';
 import Button from '../components/Button';
-import { SantaArt } from '../components/FestiveArt';
+import SantaLoader from '../components/SantaLoader';
 import { useAuth } from '../context/AuthContext';
 import { isAwsBackendEnabled } from '../services/amplifyClient';
 import { getGiftSuggestions } from '../services/giftAssistantService';
@@ -111,27 +111,24 @@ export default function GiftAssistant() {
     <section className="page-section">
       <div className="container">
         <div className="page-header-row">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-            <SantaArt size={72} />
-            <div>
-              <span className="pill pill-gold">
-                <Sparkles size={14} />
-                {result
-                  ? result.isMock
-                    ? 'Signature Feature • Demo Mode'
-                    : 'Signature Feature • Amazon Bedrock'
-                  : isAwsBackendEnabled
-                    ? 'Signature Feature • AWS Lambda Ready'
-                    : 'Signature Feature • Demo Mode'}
-              </span>
-              <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
-                Santa&apos;s AI Gift Assistant
-              </h1>
-              <p className="muted-copy">
-                Get 3–5 budget-friendly gift recommendations tailored to your recipient&apos;s
-                hobbies, preferences, and wishlist.
-              </p>
-            </div>
+          <div>
+            <span className="pill pill-gold">
+              <Sparkles size={14} />
+              {result
+                ? result.isMock
+                  ? 'Signature Feature • Demo Mode'
+                  : 'Signature Feature • Amazon Bedrock'
+                : isAwsBackendEnabled
+                  ? 'Signature Feature • AWS Lambda Ready'
+                  : 'Signature Feature • Demo Mode'}
+            </span>
+            <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
+              Santa&apos;s AI Gift Assistant
+            </h1>
+            <p className="muted-copy">
+              Get 3–5 budget-friendly gift recommendations tailored to your recipient&apos;s
+              hobbies, preferences, and wishlist.
+            </p>
           </div>
         </div>
 
@@ -255,7 +252,7 @@ export default function GiftAssistant() {
                 </div>
               </div>
 
-              <Button type="submit" variant="primary" size="lg" disabled={loading}>
+              <Button type="submit" variant="gold" size="lg" loading={loading}>
                 <Wand2 size={18} />
                 {loading ? 'Thinking of ideas...' : 'Get Gift Recommendations'}
               </Button>
@@ -263,7 +260,11 @@ export default function GiftAssistant() {
           </div>
 
           <div>
-            {!result ? (
+            {loading ? (
+              <div className="card">
+                <SantaLoader label="Santa's sleigh is gathering tailored gift ideas..." variant="page" />
+              </div>
+            ) : !result ? (
               <div className="card" style={{ textAlign: 'center', padding: '2.75rem 1.5rem' }}>
                 <Sparkles size={32} color="#d4af37" style={{ margin: '0 auto 0.75rem' }} />
                 <h2>Ready for Festive Inspiration</h2>
@@ -297,6 +298,22 @@ export default function GiftAssistant() {
                       </p>
                       <div className="ai-why-box">
                         <strong>Why it matches:</strong> {rec.whyItMatches}
+                      </div>
+                      <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'flex-end' }}>
+                        <Button
+                          to={`/shop?q=${encodeURIComponent(rec.name)}&budget=${encodeURIComponent(
+                            result.budget
+                          )}${
+                            form.recipientName
+                              ? `&recipient=${encodeURIComponent(form.recipientName)}`
+                              : ''
+                          }`}
+                          variant="outline"
+                          size="sm"
+                        >
+                          <ShoppingBag size={14} />
+                          Find This Gift
+                        </Button>
                       </div>
                     </article>
                   ))}

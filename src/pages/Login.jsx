@@ -92,7 +92,7 @@ export default function Login() {
               />
             </div>
 
-            <Button type="submit" variant="primary" size="lg" disabled={submitting} className="btn-full">
+            <Button type="submit" variant="gold" size="lg" loading={submitting} className="btn-full">
               <LogIn size={18} />
               {submitting ? 'Signing in...' : 'Log In'}
             </Button>
