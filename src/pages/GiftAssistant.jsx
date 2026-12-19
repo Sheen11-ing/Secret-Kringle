@@ -187,7 +187,7 @@ export default function GiftAssistant() {
                 <input
                   id="ai-recipient"
                   type="text"
-                  placeholder="e.g., Maya Lin"
+                  placeholder="Recipient name"
                   value={form.recipientName}
                   onChange={(e) => setForm((p) => ({ ...p, recipientName: e.target.value }))}
                 />
@@ -198,7 +198,7 @@ export default function GiftAssistant() {
                 <input
                   id="ai-interests"
                   type="text"
-                  placeholder="e.g., Matcha tea, watercolor painting, cozy books"
+                  placeholder="Enter interests and hobbies"
                   value={form.interests}
                   onChange={(e) => setForm((p) => ({ ...p, interests: e.target.value }))}
                 />
@@ -209,7 +209,7 @@ export default function GiftAssistant() {
                 <input
                   id="ai-hobbies"
                   type="text"
-                  placeholder="e.g., Minimalist home decor, board games"
+                  placeholder="Style or gift preferences"
                   value={form.hobbies}
                   onChange={(e) => setForm((p) => ({ ...p, hobbies: e.target.value }))}
                 />
@@ -220,7 +220,7 @@ export default function GiftAssistant() {
                 <textarea
                   id="ai-wishlist"
                   rows={2}
-                  placeholder="e.g., Ceramic matcha bowl, travel watercolor palette"
+                  placeholder="Add wishlist notes"
                   value={form.wishlistSummary}
                   onChange={(e) => setForm((p) => ({ ...p, wishlistSummary: e.target.value }))}
                 />

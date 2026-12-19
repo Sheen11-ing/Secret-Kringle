@@ -119,7 +119,7 @@ export default function Profile() {
                 <input
                   id="prof-city"
                   type="text"
-                  placeholder="Austin, TX"
+                  placeholder="Your city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                 />
@@ -130,7 +130,7 @@ export default function Profile() {
                 <textarea
                   id="prof-interests"
                   rows={3}
-                  placeholder="Specialty coffee, cozy mysteries, indoor plants..."
+                  placeholder="Share your hobbies and gift interests"
                   value={interests}
                   onChange={(e) => setInterests(e.target.value)}
                 />

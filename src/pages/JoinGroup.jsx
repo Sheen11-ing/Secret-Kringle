@@ -87,7 +87,7 @@ export default function JoinGroup() {
                   <input
                     id="invite-code"
                     type="text"
-                    placeholder="e.g., WINTER25"
+                    placeholder="Enter invite code"
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
                   />
@@ -96,11 +96,6 @@ export default function JoinGroup() {
                     Find Group
                   </Button>
                 </div>
-                {!isAwsBackendEnabled && (
-                  <span className="field-hint">
-                    Demo codes to try: <strong>WINTER25</strong> or <strong>HEARTH26</strong>
-                  </span>
-                )}
               </div>
             </form>
 

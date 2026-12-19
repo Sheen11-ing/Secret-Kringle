@@ -265,7 +265,7 @@ export default function PartyHub() {
                   <input
                     id="pot-item"
                     type="text"
-                    placeholder="e.g., Peppermint Hot Chocolate"
+                    placeholder="Food or drink item"
                     value={potItem}
                     onChange={(e) => setPotItem(e.target.value)}
                   />
@@ -441,7 +441,7 @@ export default function PartyHub() {
                   <input
                     id="ph-caption"
                     type="text"
-                    placeholder="Hot cocoa ready in Chicago!"
+                    placeholder="Add a short caption"
                     value={photoCaption}
                     onChange={(e) => setPhotoCaption(e.target.value)}
                   />
@@ -452,7 +452,7 @@ export default function PartyHub() {
                   <input
                     id="ph-url"
                     type="url"
-                    placeholder="https://images.unsplash.com/..."
+                    placeholder="https://..."
                     value={photoUrl}
                     onChange={(e) => setPhotoUrl(e.target.value)}
                   />
@@ -522,7 +522,7 @@ export default function PartyHub() {
                   <input
                     id="med-title"
                     type="text"
-                    placeholder="e.g., Lo-Fi Christmas Fireplace Beats"
+                    placeholder="Song, playlist, or movie title"
                     value={mediaTitle}
                     onChange={(e) => setMediaTitle(e.target.value)}
                   />
@@ -533,7 +533,7 @@ export default function PartyHub() {
                   <input
                     id="med-url"
                     type="url"
-                    placeholder="https://open.spotify.com/..."
+                    placeholder="https://..."
                     value={mediaUrl}
                     onChange={(e) => setMediaUrl(e.target.value)}
                   />
@@ -606,7 +606,7 @@ export default function PartyHub() {
                   <textarea
                     id="anon-text"
                     rows={3}
-                    placeholder="Wishing everyone warm cocoa and cozy sweaters!"
+                    placeholder="Write a festive anonymous message"
                     value={anonText}
                     onChange={(e) => setAnonText(e.target.value)}
                   />
