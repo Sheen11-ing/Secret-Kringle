@@ -28,10 +28,20 @@ export const handler: Handler<GetRecipientWishlistEvent> = async (event) => {
     const groupRes = await docClient.send(
       new GetCommand({ TableName: groupTable, Key: { id: groupId } })
     );
-    const group = groupRes.Item as { participantIds?: string[] } | undefined;
+    const group = groupRes.Item as
+      | { participantIds?: string[]; drawStatus?: string }
+      | undefined;
 
     if (!group || !group.participantIds?.includes(requesterId)) {
       throw new Error('You must belong to this group to view recipient wishlists.');
+    }
+    if (!group.participantIds?.includes(targetUserId)) {
+      throw new Error('Privacy rule: target user is not a participant in this group.');
+    }
+    if (group.drawStatus !== 'completed') {
+      throw new Error(
+        'Privacy rule: you can only view the wishlist of your assigned Secret Santa match.'
+      );
     }
 
     const drawRes = await docClient.send(
@@ -46,15 +56,24 @@ export const handler: Handler<GetRecipientWishlistEvent> = async (event) => {
     }
   }
 
-  const wishlistRes = await docClient.send(
-    new ScanCommand({
-      TableName: wishlistTable,
-      FilterExpression: 'ownerId = :ownerId',
-      ExpressionAttributeValues: { ':ownerId': targetUserId },
-    })
-  );
+  const items: Array<Record<string, unknown>> = [];
+  let lastKey: Record<string, unknown> | undefined;
+  do {
+    const wishlistRes = await docClient.send(
+      new ScanCommand({
+        TableName: wishlistTable,
+        FilterExpression: 'ownerId = :ownerId',
+        ExpressionAttributeValues: { ':ownerId': targetUserId },
+        ExclusiveStartKey: lastKey,
+      })
+    );
+    if (wishlistRes.Items?.length) {
+      items.push(...(wishlistRes.Items as Array<Record<string, unknown>>));
+    }
+    lastKey = wishlistRes.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (lastKey);
 
-  return (wishlistRes.Items ?? []).map((item) => ({
+  return items.map((item) => ({
     id: item.id,
     ownerId: item.ownerId,
     title: item.title,

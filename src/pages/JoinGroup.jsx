@@ -53,7 +53,9 @@ export default function JoinGroup() {
     }
   }
 
-  const alreadyMember = previewGroup?.participantIds?.includes(user.id);
+  const alreadyMember = isAwsBackendEnabled
+    ? Boolean(previewGroup?.isMember)
+    : Boolean(previewGroup?.participantIds?.includes(user.id));
 
   return (
     <section className="page-section">
@@ -131,7 +133,8 @@ export default function JoinGroup() {
                     <strong>Exchange Date:</strong> {previewGroup.exchangeDate}
                   </div>
                   <div className="group-meta-item">
-                    <strong>Participants:</strong> {previewGroup.participants.length}
+                    <strong>Participants:</strong>{' '}
+                    {previewGroup.participantCount ?? previewGroup.participants?.length ?? 0}
                   </div>
                 </div>
 

@@ -1,4 +1,4 @@
-import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
+﻿import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
 import { loadDb, saveDb } from './storage';
 
 function generateInviteCode(groupName) {
@@ -25,41 +25,32 @@ function hydrateMockGroup(group, db) {
     ...group,
     participants,
     organizer,
+    participantCount: participants.length,
+    isMember: true,
     hasRevealedAssignments: Boolean(drawRecord?.revealedUserIds?.length),
   };
 }
 
-async function hydrateAwsGroup(group, profilesById = null) {
+function normalizeAwsGroup(group) {
   if (!group) return null;
-  let profileMap = profilesById;
-  if (!profileMap) {
-    const client = getDataClient();
-    const profiles = unwrapGraphql(
-      await client.models.UserProfile.list(),
-      'Could not load participant profiles.'
-    );
-    profileMap = new Map((profiles || []).map((p) => [p.id, p]));
-  }
-
-  const participants = (group.participantIds || []).map(
-    (pid) =>
-      profileMap.get(pid) || {
-        id: pid,
-        name: pid === group.organizerId ? 'Group Organizer' : 'Participant',
-        email: '',
-        city: '',
-        interests: '',
-        avatarColor: '#1b4332',
-      }
-  );
-  const organizer = participants.find((p) => p.id === group.organizerId) || null;
+  const participants = group.participants || [];
+  const participantIds = group.participantIds || [];
+  const organizer =
+    group.organizer || participants.find((p) => p.id === group.organizerId) || null;
 
   return {
     ...group,
+    description: group.description || '',
+    participantIds,
     exclusions: group.exclusions || [],
     participants,
     organizer,
-    hasRevealedAssignments: false,
+    participantCount:
+      typeof group.participantCount === 'number'
+        ? group.participantCount
+        : Math.max(participants.length, participantIds.length),
+    isMember: Boolean(group.isMember),
+    hasRevealedAssignments: Boolean(group.hasRevealedAssignments),
   };
 }
 
@@ -98,7 +89,7 @@ export async function createGroup({
       }),
       'Unable to create group.'
     );
-    return hydrateAwsGroup(created);
+    return normalizeAwsGroup(created);
   }
 
   const db = loadDb();
@@ -136,7 +127,7 @@ export async function lookupGroupByCode(inviteCode) {
       }),
       `No group found matching invite code "${cleanCode}".`
     );
-    return hydrateAwsGroup(found);
+    return normalizeAwsGroup(found);
   }
 
   const db = loadDb();
@@ -163,7 +154,7 @@ export async function joinGroup({ inviteCode, userId }) {
       }),
       `Invalid invitation code "${cleanCode}".`
     );
-    return hydrateAwsGroup(joined);
+    return normalizeAwsGroup(joined);
   }
 
   const db = loadDb();
@@ -191,16 +182,11 @@ export async function getMyGroups(userId) {
 
   if (isAwsBackendEnabled) {
     const client = getDataClient();
-    const [groups, profiles] = await Promise.all([
-      client.models.Group.list().then((r) => unwrapGraphql(r, 'Could not load groups.')),
-      client.models.UserProfile.list().then((r) => unwrapGraphql(r, 'Could not load profiles.')),
-    ]);
-    const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
-    const myGroups = (groups || [])
-      .filter((g) => (g.participantIds || []).includes(userId))
-      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-
-    return Promise.all(myGroups.map((g) => hydrateAwsGroup(g, profileMap)));
+    const myGroups = unwrapGraphql(
+      await client.queries.getMyGroups(),
+      'Could not load groups.'
+    );
+    return (myGroups || []).map(normalizeAwsGroup);
   }
 
   const db = loadDb();
@@ -213,16 +199,13 @@ export async function getGroupDetails(groupId, currentUserId) {
   if (isAwsBackendEnabled) {
     const client = getDataClient();
     const group = unwrapGraphql(
-      await client.models.Group.get({ id: groupId }),
+      await client.queries.getGroupDetails({ groupId }),
       'Christmas group not found.'
     );
     if (!group) {
       throw new Error('Christmas group not found.');
     }
-    if (currentUserId && !(group.participantIds || []).includes(currentUserId)) {
-      throw new Error('You are not a member of this Christmas group.');
-    }
-    return hydrateAwsGroup(group);
+    return normalizeAwsGroup(group);
   }
 
   const db = loadDb();
@@ -255,7 +238,7 @@ export async function updateGroupSettings(groupId, organizerId, updates) {
       }),
       'Could not update settings.'
     );
-    return hydrateAwsGroup(updated);
+    return normalizeAwsGroup(updated);
   }
 
   const db = loadDb();
@@ -310,7 +293,7 @@ export async function addExclusionRule(groupId, organizerId, personA, personB) {
       }),
       'Could not add exclusion rule.'
     );
-    return hydrateAwsGroup(updated);
+    return normalizeAwsGroup(updated);
   }
 
   const db = loadDb();
@@ -319,6 +302,21 @@ export async function addExclusionRule(groupId, organizerId, personA, personB) {
   if (group.organizerId !== organizerId) {
     throw new Error('Only the organizer can manage exclusion rules.');
   }
+
+  if (
+    !Array.isArray(group.participantIds) ||
+    !group.participantIds.includes(personA) ||
+    !group.participantIds.includes(personB)
+  ) {
+    throw new Error('Exclusion rules must reference participants in this group.');
+  }
+
+  const draw = db.draws[groupId];
+  if (draw?.revealedUserIds?.length > 0) {
+    throw new Error('Exclusion rules cannot be changed after someone reveals their assignment.');
+  }
+
+  group.exclusions = group.exclusions || [];
 
   const exists = group.exclusions.some(
     (ex) =>
@@ -350,7 +348,7 @@ export async function removeExclusionRule(groupId, organizerId, exclusionId) {
       }),
       'Could not remove exclusion rule.'
     );
-    return hydrateAwsGroup(updated);
+    return normalizeAwsGroup(updated);
   }
 
   const db = loadDb();
@@ -358,6 +356,17 @@ export async function removeExclusionRule(groupId, organizerId, exclusionId) {
   if (!group) throw new Error('Group not found.');
   if (group.organizerId !== organizerId) {
     throw new Error('Only the organizer can modify exclusion rules.');
+  }
+
+  const draw = db.draws[groupId];
+  if (draw?.revealedUserIds?.length > 0) {
+    throw new Error('Exclusion rules cannot be changed after someone reveals their assignment.');
+  }
+
+  group.exclusions = group.exclusions || [];
+
+  if (!group.exclusions.some((ex) => ex.id === exclusionId)) {
+    throw new Error('Exclusion rule not found.');
   }
 
   group.exclusions = group.exclusions.filter((ex) => ex.id !== exclusionId);

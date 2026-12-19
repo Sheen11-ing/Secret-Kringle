@@ -10,6 +10,39 @@ function isExcluded(giverId, receiverId, exclusions) {
   );
 }
 
+function validateExclusions(participantIds, exclusions) {
+  if (!Array.isArray(exclusions)) {
+    throw new Error('Invalid exclusion rules.');
+  }
+
+  const participants = new Set(participantIds);
+  const seen = new Set();
+
+  for (const exclusion of exclusions) {
+    const { personA, personB } = exclusion || {};
+
+    if (
+      typeof personA !== 'string' ||
+      typeof personB !== 'string' ||
+      !participants.has(personA) ||
+      !participants.has(personB)
+    ) {
+      throw new Error('Exclusion rules must reference participants in this group.');
+    }
+
+    if (personA === personB) {
+      throw new Error('A participant cannot be excluded against themselves.');
+    }
+
+    const key = [personA, personB].sort().join('|');
+
+    if (seen.has(key)) {
+      throw new Error('Duplicate exclusion rules are not allowed.');
+    }
+
+    seen.add(key);
+  }
+}
 function shuffleArray(items) {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -85,6 +118,8 @@ export async function generateDraw(groupId, organizerId) {
       'Some participants have already revealed their match. Use the controlled dropout reassignment instead of silently redrawing everyone.'
     );
   }
+
+  validateExclusions(group.participantIds, group.exclusions || []);
 
   const matching = findValidMatching(group.participantIds, group.exclusions || []);
   if (!matching) {
@@ -186,6 +221,8 @@ export async function handleDropoutReassignment(groupId, organizerId, droppedUse
   if (group.participantIds.length <= 3) {
     throw new Error('Removing a participant leaves fewer than 3 people; a fresh group draw is required.');
   }
+
+  validateExclusions(group.participantIds, group.exclusions || []);
 
   const nextReceiver = draw.assignments[droppedUserId];
   const prevGiver = Object.keys(draw.assignments).find(

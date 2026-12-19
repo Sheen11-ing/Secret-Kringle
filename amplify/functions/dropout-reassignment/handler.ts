@@ -1,4 +1,4 @@
-import { GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import type { Handler } from 'aws-lambda';
 import { docClient, getCallerSub, getRequiredEnv } from '../shared/db';
 import {
@@ -35,12 +35,19 @@ export const handler: Handler<DropoutEvent> = async (event) => {
         organizerId: string;
         participantIds: string[];
         exclusions?: ExclusionRule[];
+        drawStatus?: string;
       }
     | undefined;
 
   if (!group) throw new Error('Group not found.');
   if (group.organizerId !== organizerId) {
     throw new Error('Only the group organizer can manage dropout reassignment.');
+  }
+  if (group.drawStatus !== 'completed') {
+    throw new Error('No active draw found for this group.');
+  }
+  if (!group.participantIds.includes(droppedUserId)) {
+    throw new Error('That participant does not belong to this group.');
   }
 
   const drawRes = await docClient.send(
@@ -64,26 +71,37 @@ export const handler: Handler<DropoutEvent> = async (event) => {
   });
 
   await docClient.send(
-    new UpdateCommand({
-      TableName: drawTable,
-      Key: { groupId },
-      UpdateExpression: 'SET assignments = :a, revealedUserIds = :r',
-      ExpressionAttributeValues: {
-        ':a': result.updatedAssignments,
-        ':r': result.updatedRevealedUserIds,
-      },
+    new TransactWriteCommand({
+      TransactItems: [
+        {
+          Update: {
+            TableName: drawTable,
+            Key: { groupId },
+            UpdateExpression: 'SET assignments = :a, revealedUserIds = :r',
+            ConditionExpression: 'attribute_exists(groupId)',
+            ExpressionAttributeValues: {
+              ':a': result.updatedAssignments,
+              ':r': result.updatedRevealedUserIds,
+            },
+          },
+        },
+        {
+          Update: {
+            TableName: groupTable,
+            Key: { id: groupId },
+            UpdateExpression: 'SET participantIds = :p, updatedAt = :u',
+            ConditionExpression: 'attribute_exists(id) AND organizerId = :o AND drawStatus = :completed',
+            ExpressionAttributeValues: {
+              ':p': result.updatedParticipantIds,
+              ':u': new Date().toISOString(),
+              ':o': organizerId,
+              ':completed': 'completed',
+            },
+          },
+        },
+      ],
     })
   );
-
-  await docClient.send(
-    new UpdateCommand({
-      TableName: groupTable,
-      Key: { id: groupId },
-      UpdateExpression: 'SET participantIds = :p',
-      ExpressionAttributeValues: { ':p': result.updatedParticipantIds },
-    })
-  );
-
   return {
     removedUserId: result.removedUserId,
     reassignedGiverCount: result.reassignedGiverCount,

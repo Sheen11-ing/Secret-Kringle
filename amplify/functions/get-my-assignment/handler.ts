@@ -58,16 +58,43 @@ export const handler: Handler<GetMyAssignmentEvent> = async (event) => {
     return null;
   }
 
-  const revealed = draw.revealedUserIds ?? [];
-  if (!revealed.includes(currentUserId)) {
-    await docClient.send(
-      new UpdateCommand({
-        TableName: drawTable,
-        Key: { groupId },
-        UpdateExpression: 'SET revealedUserIds = :revealed',
-        ExpressionAttributeValues: { ':revealed': [...revealed, currentUserId] },
-      })
-    );
+  const existingRevealed = draw.revealedUserIds ?? [];
+  if (!existingRevealed.includes(currentUserId)) {
+    let revealedList = existingRevealed;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (revealedList.includes(currentUserId)) break;
+      const nextRevealed = [...revealedList, currentUserId];
+      try {
+        await docClient.send(
+          new UpdateCommand({
+            TableName: drawTable,
+            Key: { groupId },
+            UpdateExpression: 'SET revealedUserIds = :revealed',
+            ConditionExpression:
+              'attribute_not_exists(revealedUserIds) OR revealedUserIds = :expected',
+            ExpressionAttributeValues: {
+              ':revealed': nextRevealed,
+              ':expected': revealedList,
+            },
+          })
+        );
+        break;
+      } catch (err) {
+        const isConflict =
+          typeof err === 'object' &&
+          err !== null &&
+          'name' in err &&
+          (err as { name?: string }).name === 'ConditionalCheckFailedException';
+        if (!isConflict || attempt === 2) {
+          throw err;
+        }
+        const latestDrawRes = await docClient.send(
+          new GetCommand({ TableName: drawTable, Key: { groupId } })
+        );
+        const latestDraw = latestDrawRes.Item as { revealedUserIds?: string[] } | undefined;
+        revealedList = latestDraw?.revealedUserIds ?? [];
+      }
+    }
   }
 
   const recipientRes = await docClient.send(
@@ -94,7 +121,7 @@ export const handler: Handler<GetMyAssignmentEvent> = async (event) => {
     recipient: {
       id: recipient.id,
       name: recipient.name,
-      email: recipient.email ?? '',
+      email: '',
       city: recipient.city ?? '',
       interests: recipient.interests ?? '',
       avatarColor: recipient.avatarColor ?? '#1b4332',

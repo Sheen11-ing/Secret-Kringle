@@ -1,6 +1,7 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 import { dropoutReassignment } from '../functions/dropout-reassignment/resource';
 import { generateDraw } from '../functions/generate-draw/resource';
+import { getGroups } from '../functions/get-groups/resource';
 import { getMyAssignment } from '../functions/get-my-assignment/resource';
 import { getRecipientWishlist } from '../functions/get-recipient-wishlist/resource';
 import { giftAssistant } from '../functions/gift-assistant/resource';
@@ -12,10 +13,16 @@ import { manageGroup } from '../functions/manage-group/resource';
  * Security & Privacy Highlights:
  * - Secret Santa draws are stored in a PRIVATE CDK DynamoDB table created in
  *   amplify/backend.ts (never exposed on GraphQL).
+ * - UserProfile is strictly owner-only for direct GraphQL create/read/update
+ *   (no unrestricted authenticated list/read).
+ * - Group has direct GraphQL queries, mutations, and subscriptions DISABLED;
+ *   all group reads and mutations go through getGroups / manageGroup Lambdas
+ *   which enforce Cognito caller membership, invite-code privacy, and organizer checks.
  * - WishlistItem is strictly owner-only for direct GraphQL reads/writes;
  *   Secret Santa recipients' wishlists are returned solely via getRecipientWishlist Lambda.
+ * - PotluckItem prevents spoofing broughtById on create and restricts update/delete
+ *   to the item owner. PhotoEntry, MediaLink, and AnonymousMessage disallow update/delete.
  * - AnonymousMessage intentionally omits sender ID so anonymity is real server-side.
- * - Group creation, invite-code joining, settings, and exclusions run through manageGroup Lambda.
  */
 const schema = a.schema({
   ExclusionPair: a.customType({
@@ -45,6 +52,11 @@ const schema = a.schema({
     exclusions: a.ref('ExclusionPair').array().required(),
     drawStatus: a.string().required(),
     createdAt: a.string().required(),
+    participants: a.ref('SafeUserProfile').array().required(),
+    organizer: a.ref('SafeUserProfile'),
+    participantCount: a.integer().required(),
+    isMember: a.boolean().required(),
+    hasRevealedAssignments: a.boolean().required(),
   }),
 
   DrawResult: a.customType({
@@ -102,10 +114,11 @@ const schema = a.schema({
       avatarColor: a.string().default('#1b4332'),
     })
     .authorization((allow) => [
-      allow.ownerDefinedIn('id').to(['create', 'read', 'update', 'delete']),
-      allow.authenticated().to(['read']),
+      allow.ownerDefinedIn('id').identityClaim('sub').to(['create', 'read', 'update']),
     ]),
 
+  // Direct client GraphQL access to Group is disabled; all access runs through
+  // getGroups and manageGroup Lambdas with server-side Cognito checks.
   Group: a
     .model({
       id: a.id().required(),
@@ -120,7 +133,8 @@ const schema = a.schema({
       drawStatus: a.string().default('pending'),
       createdAt: a.string().required(),
     })
-    .authorization((allow) => [allow.authenticated().to(['read'])]),
+    .disableOperations(['queries', 'mutations', 'subscriptions'])
+    .authorization((allow) => [allow.group('ADMIN')]),
 
   WishlistItem: a
     .model({
@@ -132,7 +146,7 @@ const schema = a.schema({
       preference: a.string().default('General'),
     })
     .authorization((allow) => [
-      allow.ownerDefinedIn('ownerId').to(['create', 'read', 'update', 'delete']),
+      allow.ownerDefinedIn('ownerId').identityClaim('sub').to(['create', 'read', 'update', 'delete']),
     ]),
 
   // Party Hub models (optional groupId supports future per-group hubs while
@@ -146,8 +160,8 @@ const schema = a.schema({
       broughtByName: a.string().required(),
     })
     .authorization((allow) => [
-      allow.authenticated().to(['read', 'create']),
-      allow.ownerDefinedIn('broughtById').to(['delete']),
+      allow.authenticated().to(['read']),
+      allow.ownerDefinedIn('broughtById').identityClaim('sub').to(['create', 'update', 'delete']),
     ]),
 
   PhotoEntry: a
@@ -180,6 +194,21 @@ const schema = a.schema({
     .authorization((allow) => [allow.authenticated().to(['read', 'create'])]),
 
   // --- Custom Lambda Queries & Mutations ---
+
+  getMyGroups: a
+    .query()
+    .returns(a.ref('GroupRecord').array().required())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(getGroups)),
+
+  getGroupDetails: a
+    .query()
+    .arguments({
+      groupId: a.string().required(),
+    })
+    .returns(a.ref('GroupRecord').required())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(getGroups)),
 
   manageGroup: a
     .mutation()

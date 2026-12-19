@@ -26,7 +26,7 @@ This `amplify/` backend matches every logical function in `src/services/*`.
 | :--- | :--- |
 | `authService.js` (`signUp`, `signIn`, `signOut`, `getCurrentUser`, `updateProfile`) | `aws-amplify/auth` + `UserProfile` model |
 | `groupService.js` (`createGroup`, `lookupGroupByCode`, `joinGroup`, `updateGroupSettings`, `addExclusionRule`, `removeExclusionRule`) | `client.mutations.manageGroup({ action, ... })` |
-| `groupService.js` (`getMyGroups`, `getGroupDetails`) | `client.models.Group.list()` / `.get({ id })` |
+| `groupService.js` (`getMyGroups`, `getGroupDetails`) | `client.queries.getMyGroups()` / `client.queries.getGroupDetails({ groupId })` (via `getGroups` Lambda; direct `Group` GraphQL access disabled) |
 | `santaService.js` (`generateDraw`) | `client.mutations.generateDraw({ groupId })` |
 | `santaService.js` (`getMyAssignment`) | `client.queries.getMyAssignment({ groupId })` |
 | `santaService.js` (`handleDropoutReassignment`) | `client.mutations.handleDropoutReassignment({ groupId, droppedUserId })` |
@@ -37,7 +37,10 @@ This `amplify/` backend matches every logical function in `src/services/*`.
 
 ## 4. Security Highlights for Your Demo
 
-- Secret Santa assignments live in a **private CDK DynamoDB table** (`SecretSantaDraws`) with **zero** GraphQL access.
+- Secret Santa assignments live in a **private CDK DynamoDB table** (`SecretSantaDraws`) with **zero** GraphQL access, `RemovalPolicy.RETAIN`, and point-in-time recovery enabled.
+- `UserProfile` is strictly owner-only (`create`, `read`, `update`) via Cognito `sub`; participant profiles for a group are hydrated server-side with `BatchGetCommand` and emails omitted for other users.
+- `Group` disables all direct GraphQL model queries, mutations, and subscriptions; all group reads and mutations go through `getGroups` and `manageGroup` Lambdas enforcing membership, invite-code privacy, participant validation on exclusions, and organizer checks.
 - `getMyAssignment` verifies the Cognito caller's `sub` and returns **only** that user's match.
 - `WishlistItem` is strictly owner-only on GraphQL; recipients' wishlists are returned solely via `getAuthorizedRecipientWishlist`.
+- `PotluckItem` prevents spoofing `broughtById` on create and restricts update/delete to the owner. `PhotoEntry`, `MediaLink`, and `AnonymousMessage` disallow update/delete via GraphQL.
 - `AnonymousMessage` does **not** store or return sender IDs.

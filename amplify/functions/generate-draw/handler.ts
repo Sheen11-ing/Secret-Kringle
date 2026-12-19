@@ -58,6 +58,9 @@ export const handler: Handler<GenerateDrawEvent> = async (event) => {
     );
   }
 
+  if (existingDraw) {
+    throw new Error('A draw already exists for this group. It cannot be overwritten.');
+  }
   const matching = findValidMatching(group.participantIds, group.exclusions ?? []);
   if (!matching) {
     throw new Error(
@@ -75,6 +78,7 @@ export const handler: Handler<GenerateDrawEvent> = async (event) => {
         revealedUserIds: [],
         assignments: matching,
       },
+      ConditionExpression: 'attribute_not_exists(groupId)',
     })
   );
 
@@ -82,8 +86,11 @@ export const handler: Handler<GenerateDrawEvent> = async (event) => {
     new UpdateCommand({
       TableName: groupTable,
       Key: { id: groupId },
-      UpdateExpression: 'SET drawStatus = :status',
-      ExpressionAttributeValues: { ':status': 'completed' },
+      UpdateExpression: 'SET drawStatus = :status, updatedAt = :u',
+      ExpressionAttributeValues: {
+        ':status': 'completed',
+        ':u': generatedAt,
+      },
     })
   );
 
