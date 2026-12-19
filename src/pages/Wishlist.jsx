@@ -151,7 +151,7 @@ export default function Wishlist() {
                 <input
                   id="wish-title"
                   type="text"
-                  placeholder="e.g., Ceramic Pour-Over Dripper"
+                  placeholder="Enter gift name"
                   value={form.title}
                   onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                 />
@@ -165,7 +165,7 @@ export default function Wishlist() {
                     type="number"
                     min="0"
                     step="1"
-                    placeholder="25"
+                    placeholder="0"
                     value={form.price}
                     onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
                   />
@@ -192,7 +192,7 @@ export default function Wishlist() {
                 <input
                   id="wish-link"
                   type="url"
-                  placeholder="https://example.com/item"
+                  placeholder="https://..."
                   value={form.link}
                   onChange={(e) => setForm((p) => ({ ...p, link: e.target.value }))}
                 />
@@ -203,7 +203,7 @@ export default function Wishlist() {
                 <textarea
                   id="wish-desc"
                   rows={3}
-                  placeholder="e.g., Forest green or cream glaze, nothing scented..."
+                  placeholder="Size, color, or preference notes"
                   value={form.description}
                   onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                 />

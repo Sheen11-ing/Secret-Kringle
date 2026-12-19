@@ -161,7 +161,7 @@ export default function Signup() {
                 <input
                   id="signup-name"
                   type="text"
-                  placeholder="Jordan Taylor"
+                  placeholder="Enter your full name"
                   value={form.name}
                   onChange={(e) => handleChange('name', e.target.value)}
                 />
@@ -172,7 +172,7 @@ export default function Signup() {
                 <input
                   id="signup-email"
                   type="email"
-                  placeholder="jordan@example.com"
+                  placeholder="Enter your email"
                   value={form.email}
                   onChange={(e) => handleChange('email', e.target.value)}
                 />
@@ -184,7 +184,7 @@ export default function Signup() {
                   <input
                     id="signup-city"
                     type="text"
-                    placeholder="Chicago, IL"
+                    placeholder="Your city"
                     value={form.city}
                     onChange={(e) => handleChange('city', e.target.value)}
                   />
@@ -195,7 +195,7 @@ export default function Signup() {
                   <input
                     id="signup-interests"
                     type="text"
-                    placeholder="Coffee, books, board games"
+                    placeholder="Your hobbies or interests"
                     value={form.interests}
                     onChange={(e) => handleChange('interests', e.target.value)}
                   />

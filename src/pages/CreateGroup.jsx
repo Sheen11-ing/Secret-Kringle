@@ -82,7 +82,7 @@ export default function CreateGroup() {
                 <input
                   id="grp-name"
                   type="text"
-                  placeholder="e.g., North Pole Roommates 2026"
+                  placeholder="Enter group name"
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
                 />
@@ -117,7 +117,7 @@ export default function CreateGroup() {
                 <textarea
                   id="grp-desc"
                   rows={3}
-                  placeholder="e.g., Homemade or cozy gifts welcome! Shipping deadline Dec 18."
+                  placeholder="Add exchange rules, shipping deadlines, or notes"
                   value={form.description}
                   onChange={(e) => updateField('description', e.target.value)}
                 />
