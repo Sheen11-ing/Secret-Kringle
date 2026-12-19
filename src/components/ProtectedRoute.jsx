@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SantaLoader from './SantaLoader';
 
 export default function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -10,7 +11,7 @@ export default function ProtectedRoute({ children }) {
       <section className="placeholder-wrap">
         <div className="container">
           <div className="card placeholder-card">
-            <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>Checking your festive pass...</p>
+            <SantaLoader label="Verifying your festive pass..." variant="page" />
           </div>
         </div>
       </section>

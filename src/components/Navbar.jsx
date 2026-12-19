@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Gift, LogOut, Menu, User, X } from 'lucide-react';
+import { Gift, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
 import Button from './Button';
 import { BRAND } from '../config/brand';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/secret-santa', label: 'Secret Santa' },
   { to: '/wishlist', label: 'Wishlist' },
+  { to: '/shop', label: 'Gift Shop' },
   { to: '/party-hub', label: 'Party Hub' },
   { to: '/gift-assistant', label: 'AI Gifts' },
 ];
@@ -71,7 +72,7 @@ export default function Navbar() {
               <Button to="/login" variant="ghost" size="sm">
                 Log in
               </Button>
-              <Button to="/signup" variant="primary" size="sm">
+              <Button to="/signup" variant="gold" size="sm">
                 Sign up
               </Button>
             </>
@@ -99,6 +100,7 @@ export default function Navbar() {
               onClick={closeMenu}
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
             >
+              {item.to === '/shop' && <ShoppingBag size={14} style={{ marginRight: '0.4rem', verticalAlign: 'text-bottom' }} />}
               {item.label}
             </NavLink>
           ))}
@@ -120,7 +122,7 @@ export default function Navbar() {
               <Button to="/login" variant="outline" size="sm" onClick={closeMenu}>
                 Log in
               </Button>
-              <Button to="/signup" variant="primary" size="sm" onClick={closeMenu}>
+              <Button to="/signup" variant="gold" size="sm" onClick={closeMenu}>
                 Sign up
               </Button>
             </>

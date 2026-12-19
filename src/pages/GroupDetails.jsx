@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/Button';
 import Countdown from '../components/Countdown';
+import SantaLoader from '../components/SantaLoader';
 import { useAuth } from '../context/AuthContext';
 import { getDemoAccounts } from '../services/authService';
 import {
@@ -70,7 +71,7 @@ export default function GroupDetails() {
       <section className="page-section">
         <div className="container">
           <div className="card">
-            <p className="muted-copy">Loading group details...</p>
+            <SantaLoader label="Loading group details..." variant="page" />
           </div>
         </div>
       </section>

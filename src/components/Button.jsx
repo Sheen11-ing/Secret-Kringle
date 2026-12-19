@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SantaLoader from './SantaLoader';
 
 export default function Button({
   children,
@@ -6,7 +7,9 @@ export default function Button({
   size = 'md',
   to,
   type = 'button',
+  loading = false,
   className = '',
+  disabled = false,
   ...props
 }) {
   const classes = `btn btn-${variant} btn-${size} ${className}`.trim();
@@ -20,7 +23,8 @@ export default function Button({
   }
 
   return (
-    <button type={type} className={classes} {...props}>
+    <button type={type} className={classes} disabled={disabled || loading} {...props}>
+      {loading && <SantaLoader variant="button" />}
       {children}
     </button>
   );

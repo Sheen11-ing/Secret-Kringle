@@ -13,7 +13,6 @@ import {
   Utensils,
 } from 'lucide-react';
 import Button from '../components/Button';
-import { ChristmasTreeArt, ReindeerArt } from '../components/FestiveArt';
 import { useAuth } from '../context/AuthContext';
 import {
   addAnonymousMessage,
@@ -214,10 +213,6 @@ export default function PartyHub() {
               Plan your virtual feast, test your holiday trivia, share festive photos, and leave
               anonymous notes across distances.
             </p>
-          </div>
-          <div className="hub-festive-duo" aria-hidden="true">
-            <ChristmasTreeArt size={64} />
-            <ReindeerArt size={64} />
           </div>
         </div>
 

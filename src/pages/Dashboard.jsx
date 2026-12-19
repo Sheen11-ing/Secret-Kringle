@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Gift, Heart, PartyPopper, Plus, Sparkles, Ticket } from 'lucide-react';
+import { Gift, Heart, PartyPopper, Plus, ShoppingBag, Sparkles, Ticket } from 'lucide-react';
 import Button from '../components/Button';
 import Countdown from '../components/Countdown';
 import GroupCard from '../components/GroupCard';
+import SantaLoader from '../components/SantaLoader';
 import { useAuth } from '../context/AuthContext';
 import { getMyGroups } from '../services/groupService';
 
@@ -102,6 +103,10 @@ export default function Dashboard() {
                 <PartyPopper size={15} />
                 Party Hub
               </Button>
+              <Button to="/shop" variant="gold" size="sm" style={{ gridColumn: '1 / -1' }}>
+                <ShoppingBag size={15} />
+                Shop Now — Holiday Gift Marketplace
+              </Button>
             </div>
           </div>
         </div>
@@ -113,7 +118,7 @@ export default function Dashboard() {
 
           {loading ? (
             <div className="card">
-              <p className="muted-copy">Loading your Christmas groups...</p>
+              <SantaLoader label="Loading your Christmas groups..." variant="page" />
             </div>
           ) : groups.length === 0 ? (
             <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
