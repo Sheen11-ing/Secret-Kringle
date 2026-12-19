@@ -611,6 +611,8 @@ img {
 
 /* Footer */
 .footer {
+  position: relative;
+  z-index: 2;
   background: var(--color-forest-dark);
   color: rgba(255, 255, 255, 0.84);
   padding: 2.5rem 0;
