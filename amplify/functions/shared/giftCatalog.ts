@@ -100,7 +100,7 @@ const FALLBACK_SUGGESTIONS = [
 
 export function generateFallbackGiftSuggestions(
   input: GiftSuggestionInput,
-  sourceLabel = 'Demo Recommendations (Bedrock not enabled — fallback catalog)'
+  sourceLabel = 'Curated Gift Guide (Bedrock not enabled — catalog recommendations)'
 ): GiftSuggestionsResponse {
   const numericBudget = Math.max(10, Number(input.budget) || 30);
   const interests = input.interests ?? '';

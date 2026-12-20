@@ -1,36 +1,43 @@
-import { createSeedDatabase } from './mockData';
-
-const DB_KEY = 'secret_kringle_mock_db_v1';
+const DB_KEY = 'secret_kringle_app_db_v1';
 const SESSION_KEY = 'secret_kringle_session_user_id_v1';
 
+function createEmptyDatabase() {
+  return {
+    users: [],
+    groups: [],
+    wishlists: {},
+    draws: {},
+    partyHub: {
+      potluck: [],
+      photos: [],
+      mediaLinks: [],
+      anonymousMessages: [],
+    },
+  };
+}
+
 /**
- * Reads the mock database from localStorage, seeding it on first visit.
- * When AWS Amplify / DynamoDB is connected, services will call backend APIs instead.
+ * Reads local fallback storage cleanly when AWS Amplify outputs are absent.
+ * When AWS Amplify / DynamoDB is connected, services call backend APIs directly.
  */
 export function loadDb() {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (!raw) {
-      const seed = createSeedDatabase();
-      localStorage.setItem(DB_KEY, JSON.stringify(seed));
-      return seed;
+      const empty = createEmptyDatabase();
+      localStorage.setItem(DB_KEY, JSON.stringify(empty));
+      return empty;
     }
     return JSON.parse(raw);
   } catch {
-    const seed = createSeedDatabase();
-    localStorage.setItem(DB_KEY, JSON.stringify(seed));
-    return seed;
+    const empty = createEmptyDatabase();
+    localStorage.setItem(DB_KEY, JSON.stringify(empty));
+    return empty;
   }
 }
 
 export function saveDb(nextDb) {
   localStorage.setItem(DB_KEY, JSON.stringify(nextDb));
-}
-
-export function resetMockDb() {
-  const seed = createSeedDatabase();
-  localStorage.setItem(DB_KEY, JSON.stringify(seed));
-  return seed;
 }
 
 export function getSessionUserId() {

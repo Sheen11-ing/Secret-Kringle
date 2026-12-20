@@ -8,16 +8,13 @@ import {
   Gift,
   PartyPopper,
   Save,
-  UserPlus,
   Users,
 } from 'lucide-react';
 import Button from '../components/Button';
 import Countdown from '../components/Countdown';
 import SantaLoader from '../components/SantaLoader';
 import { useAuth } from '../context/AuthContext';
-import { getDemoAccounts } from '../services/authService';
 import {
-  addDemoParticipantToGroup,
   getGroupDetails,
   updateGroupSettings,
 } from '../services/groupService';
@@ -27,8 +24,6 @@ export default function GroupDetails() {
   const { user } = useAuth();
 
   const [group, setGroup] = useState(null);
-  const [allUsers, setAllUsers] = useState([]);
-  const [selectedDemoUserId, setSelectedDemoUserId] = useState('');
   const [settings, setSettings] = useState({
     name: '',
     budget: '',
@@ -42,11 +37,10 @@ export default function GroupDetails() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getGroupDetails(groupId, user.id), getDemoAccounts()])
-      .then(([details, accounts]) => {
+    getGroupDetails(groupId, user.id)
+      .then((details) => {
         if (!active) return;
         setGroup(details);
-        setAllUsers(accounts);
         setSettings({
           name: details.name,
           budget: String(details.budget),
@@ -97,9 +91,6 @@ export default function GroupDetails() {
   }
 
   const isOrganizer = group.organizerId === user.id;
-  const availableDemoMembers = allUsers.filter(
-    (candidate) => !group.participantIds.includes(candidate.id)
-  );
 
   async function handleCopyCode() {
     try {
@@ -121,20 +112,6 @@ export default function GroupDetails() {
       setNotice('Group settings saved.');
     } catch (err) {
       setError(err.message || 'Could not update settings.');
-    }
-  }
-
-  async function handleAddDemoParticipant() {
-    if (!selectedDemoUserId) return;
-    setError('');
-    setNotice('');
-    try {
-      const updated = await addDemoParticipantToGroup(group.id, user.id, selectedDemoUserId);
-      setGroup(updated);
-      setSelectedDemoUserId('');
-      setNotice('Participant added to the group!');
-    } catch (err) {
-      setError(err.message || 'Could not add participant.');
     }
   }
 
@@ -241,38 +218,6 @@ export default function GroupDetails() {
                 </div>
               ))}
             </div>
-
-            {isOrganizer && availableDemoMembers.length > 0 && group.drawStatus !== 'completed' && (
-              <div className="demo-add-member-box">
-                <label htmlFor="add-demo-member" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-                  Quick-add demo participant (helpful for testing new groups)
-                </label>
-                <div className="inline-input-row" style={{ marginTop: '0.4rem' }}>
-                  <select
-                    id="add-demo-member"
-                    value={selectedDemoUserId}
-                    onChange={(e) => setSelectedDemoUserId(e.target.value)}
-                  >
-                    <option value="">Choose a demo friend...</option>
-                    {availableDemoMembers.map((candidate) => (
-                      <option key={candidate.id} value={candidate.id}>
-                        {candidate.name} ({candidate.city})
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleAddDemoParticipant}
-                    disabled={!selectedDemoUserId}
-                  >
-                    <UserPlus size={15} />
-                    Add
-                  </Button>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="card">

@@ -1,4 +1,4 @@
-﻿import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
+import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
 import { loadDb, saveDb } from './storage';
 
 function generateInviteCode(groupName) {
@@ -254,26 +254,6 @@ export async function updateGroupSettings(groupId, organizerId, updates) {
   group.description = updates.description?.trim() ?? group.description;
 
   saveDb(db);
-  return hydrateMockGroup(group, db);
-}
-
-export async function addDemoParticipantToGroup(groupId, organizerId, userIdToAdd) {
-  if (isAwsBackendEnabled) {
-    throw new Error('Invite friends using your group code when running on live AWS.');
-  }
-  const db = loadDb();
-  const group = db.groups.find((g) => g.id === groupId);
-  if (!group) throw new Error('Group not found.');
-  if (group.organizerId !== organizerId) {
-    throw new Error('Only the group organizer can add participants.');
-  }
-  if (group.drawStatus === 'completed') {
-    throw new Error('Reset or regenerate the draw before adding new participants.');
-  }
-  if (!group.participantIds.includes(userIdToAdd)) {
-    group.participantIds.push(userIdToAdd);
-    saveDb(db);
-  }
   return hydrateMockGroup(group, db);
 }
 

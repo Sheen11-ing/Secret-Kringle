@@ -81,7 +81,7 @@ export const handler: Handler<GiftAssistantEvent, GiftSuggestionsResponse> = asy
     console.warn('Bedrock invocation failed, falling back to catalog:', err);
     return generateFallbackGiftSuggestions(
       input,
-      'Demo Recommendations (Bedrock unavailable — fallback catalog)'
+      'Curated Gift Guide (Bedrock unavailable — catalog recommendations)'
     );
   }
 };

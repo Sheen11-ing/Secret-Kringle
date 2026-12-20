@@ -144,15 +144,15 @@ export default function Landing() {
 
             <div className="hero-trust-row">
               <span className="hero-trust-item">
-                <CheckCircle2 size={16} color="#8fcbeb" />
+                <CheckCircle2 size={16} color="#d6b477" />
                 Private single-user match reveal
               </span>
               <span className="hero-trust-item">
-                <CheckCircle2 size={16} color="#8fcbeb" />
+                <CheckCircle2 size={16} color="#d6b477" />
                 Smart exclusion rules
               </span>
               <span className="hero-trust-item">
-                <CheckCircle2 size={16} color="#8fcbeb" />
+                <CheckCircle2 size={16} color="#d6b477" />
                 Built for distant friends &amp; family
               </span>
             </div>

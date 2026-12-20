@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, RotateCcw, Save, UserCog } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Save, ShieldCheck } from 'lucide-react';
 import Button from '../components/Button';
 import { useAuth } from '../context/AuthContext';
-import { getDemoAccounts } from '../services/authService';
-import { resetMockDb } from '../services/storage';
 
 export default function Profile() {
-  const { user, updateProfile, signInDemo, signOut, isAwsBackendEnabled } = useAuth();
+  const { user, updateProfile, signOut, isAwsBackendEnabled } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || '');
   const [city, setCity] = useState(user?.city || '');
   const [interests, setInterests] = useState(user?.interests || '');
-  const [demoAccounts, setDemoAccounts] = useState([]);
   const [status, setStatus] = useState({ type: '', message: '' });
   const [saving, setSaving] = useState(false);
 
@@ -21,10 +18,6 @@ export default function Profile() {
     setName(user?.name || '');
     setCity(user?.city || '');
     setInterests(user?.interests || '');
-  }, [user]);
-
-  useEffect(() => {
-    getDemoAccounts().then(setDemoAccounts);
   }, [user]);
 
   async function handleSave(event) {
@@ -47,21 +40,6 @@ export default function Profile() {
     }
   }
 
-  function handleResetDemo() {
-    resetMockDb();
-    signInDemo('u-alex').then(() => {
-      setStatus({
-        type: 'success',
-        message: 'Sample demo data reset to defaults! Signed in as Alex Rivera.',
-      });
-    });
-  }
-
-  async function handleSwitchAccount(userId) {
-    await signInDemo(userId);
-    setStatus({ type: 'success', message: 'Switched demo participant account.' });
-  }
-
   async function handleLogout() {
     await signOut();
     navigate('/');
@@ -73,13 +51,15 @@ export default function Profile() {
         <div className="page-header-row">
           <div>
             <span className="pill pill-forest">Profile &amp; Settings</span>
-            <h1 style={{ marginTop: '0.5rem', marginBottom: '0.3rem' }}>Your Festive Profile</h1>
+            <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
+              {user?.name}&apos;s Festive Profile
+            </h1>
             <p className="muted-copy">
-              Update your details so your Secret Santa knows your city and gift interests.
+              Keep your city and interests up to date so your Secret Santa knows what makes you smile.
             </p>
           </div>
-          <Button variant="outline" onClick={handleLogout}>
-            Log out
+          <Button type="button" variant="outline" onClick={handleLogout}>
+            Log Out
           </Button>
         </div>
 
@@ -99,9 +79,14 @@ export default function Profile() {
 
             <form onSubmit={handleSave} className="form-stack">
               <div className="form-field">
-                <label htmlFor="prof-name">Display name</label>
+                <label htmlFor="profile-email">Email (Cognito identity)</label>
+                <input id="profile-email" type="email" value={user?.email || ''} disabled />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="profile-name">Display name</label>
                 <input
-                  id="prof-name"
+                  id="profile-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -109,30 +94,23 @@ export default function Profile() {
               </div>
 
               <div className="form-field">
-                <label htmlFor="prof-email">Email</label>
-                <input id="prof-email" type="email" value={user?.email || ''} disabled />
-                <span className="field-hint">Email is managed by authentication.</span>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="prof-city">City / Location</label>
+                <label htmlFor="profile-city">City / location</label>
                 <input
-                  id="prof-city"
+                  id="profile-city"
                   type="text"
-                  placeholder="Your city"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
+                  placeholder="City where gifts should arrive"
                 />
               </div>
 
               <div className="form-field">
-                <label htmlFor="prof-interests">Hobbies &amp; gift interests</label>
+                <label htmlFor="profile-interests">Gift interests &amp; hobbies</label>
                 <textarea
-                  id="prof-interests"
-                  rows={3}
-                  placeholder="Share your hobbies and gift interests"
+                  id="profile-interests"
                   value={interests}
                   onChange={(e) => setInterests(e.target.value)}
+                  placeholder="Share hobbies, favorite drinks, colors, or sizes"
                 />
               </div>
 
@@ -144,65 +122,20 @@ export default function Profile() {
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            {isAwsBackendEnabled ? (
-              <div>
-                <span className="pill pill-forest">AWS Amplify Connected</span>
-                <h2 style={{ fontSize: '1.3rem', marginTop: '0.65rem', marginBottom: '0.4rem' }}>
-                  Amazon Cognito Session
-                </h2>
-                <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
-                  You are signed in via Amazon Cognito. Your profile and group permissions are
-                  verified server-side with DynamoDB and AppSync.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <span className="pill pill-gold">Demo Testing Helper</span>
-                  <h2 style={{ fontSize: '1.3rem', marginTop: '0.65rem', marginBottom: '0.4rem' }}>
-                    Switch Participant Account
-                  </h2>
-                  <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
-                    Test privacy rules by switching to another member in the demo group—each user
-                    only ever sees their own Secret Santa match.
-                  </p>
-                </div>
-
-                <div className="demo-account-list">
-                  {demoAccounts.map((acc) => {
-                    const isCurrent = acc.id === user?.id;
-                    return (
-                      <button
-                        key={acc.id}
-                        type="button"
-                        className={`demo-account-item ${isCurrent ? 'active' : ''}`}
-                        onClick={() => handleSwitchAccount(acc.id)}
-                      >
-                        <span className="demo-avatar" style={{ backgroundColor: acc.avatarColor || '#1b4332' }}>
-                          <UserCog size={15} />
-                        </span>
-                        <span style={{ textAlign: 'left', flex: 1 }}>
-                          <strong style={{ display: 'block', fontSize: '0.92rem' }}>{acc.name}</strong>
-                          <small style={{ color: 'var(--color-text-muted)' }}>
-                            {acc.city || acc.email}
-                          </small>
-                        </span>
-                        <span className="pill pill-forest" style={{ fontSize: '0.74rem' }}>
-                          {isCurrent ? 'Active' : 'Switch'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '1rem' }}>
-                  <Button type="button" variant="outline" size="sm" onClick={handleResetDemo}>
-                    <RotateCcw size={15} />
-                    Reset Sample Demo Data
-                  </Button>
-                </div>
-              </>
-            )}
+            <div>
+              <span className="pill pill-forest">
+                <ShieldCheck size={14} />
+                {isAwsBackendEnabled ? 'AWS Amplify Connected' : 'Account Privacy'}
+              </span>
+              <h2 style={{ fontSize: '1.3rem', marginTop: '0.65rem', marginBottom: '0.4rem' }}>
+                {isAwsBackendEnabled ? 'Amazon Cognito Session' : 'Secret Santa Privacy'}
+              </h2>
+              <p className="muted-copy" style={{ fontSize: '0.92rem' }}>
+                {isAwsBackendEnabled
+                  ? 'You are signed in via Amazon Cognito. Your profile, wishlists, and group permissions are verified server-side with DynamoDB and AppSync.'
+                  : 'Your profile details help your Secret Santa match pick the right gift while keeping every assignment strictly private.'}
+              </p>
+            </div>
           </div>
         </div>
       </div>

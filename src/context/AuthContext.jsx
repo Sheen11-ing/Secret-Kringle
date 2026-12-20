@@ -5,7 +5,6 @@ import {
   getCurrentUser,
   resendConfirmationCode as serviceResendCode,
   signIn as serviceSignIn,
-  signInAsDemoUser as serviceDemoSignIn,
   signOut as serviceSignOut,
   signUp as serviceSignUp,
   updateProfile as serviceUpdateProfile,
@@ -57,12 +56,6 @@ export function AuthProvider({ children }) {
     await serviceResendCode(email);
   }
 
-  async function signInDemo(userId) {
-    const loggedIn = await serviceDemoSignIn(userId);
-    setUser(loggedIn);
-    return loggedIn;
-  }
-
   async function signOut() {
     await serviceSignOut();
     setUser(null);
@@ -86,7 +79,6 @@ export function AuthProvider({ children }) {
         signUp,
         confirmSignUp,
         resendCode,
-        signInDemo,
         signOut,
         updateProfile,
       }}

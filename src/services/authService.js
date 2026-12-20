@@ -198,19 +198,9 @@ export async function signIn({ email, password }) {
   const db = loadDb();
   const matched = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
   if (!matched || matched.password !== password) {
-    throw new Error('Invalid email or password. (Tip: use the Demo Login button to explore!)');
+    throw new Error('Invalid email or password.');
   }
 
-  setSessionUserId(matched.id);
-  return sanitizeUser(matched);
-}
-
-export async function signInAsDemoUser(userId = 'u-alex') {
-  if (isAwsBackendEnabled) {
-    throw new Error('Demo accounts are disabled when connected to live Amazon Cognito.');
-  }
-  const db = loadDb();
-  const matched = db.users.find((u) => u.id === userId) || db.users[0];
   setSessionUserId(matched.id);
   return sanitizeUser(matched);
 }
@@ -275,10 +265,4 @@ export async function updateProfile(userId, updates) {
 
   saveDb(db);
   return sanitizeUser(db.users[index]);
-}
-
-export async function getDemoAccounts() {
-  if (isAwsBackendEnabled) return [];
-  const db = loadDb();
-  return db.users.map(sanitizeUser);
 }

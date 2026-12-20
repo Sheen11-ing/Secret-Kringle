@@ -139,7 +139,7 @@ export async function getGiftSuggestions({
 
   return {
     isMock: true,
-    sourceLabel: 'Demo Recommendations (Mock Service — Connect Amazon Bedrock in backend later)',
+    sourceLabel: 'Curated Gift Guide (Budget-aware fallback recommendations)',
     budget: numericBudget,
     recommendations,
   };
