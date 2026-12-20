@@ -116,11 +116,11 @@ export default function GiftAssistant() {
               <Sparkles size={14} />
               {result
                 ? result.isMock
-                  ? 'Signature Feature • Demo Mode'
+                  ? 'Signature Feature • Gift Curator'
                   : 'Signature Feature • Amazon Bedrock'
                 : isAwsBackendEnabled
                   ? 'Signature Feature • AWS Lambda Ready'
-                  : 'Signature Feature • Demo Mode'}
+                  : 'Signature Feature • Gift Curator'}
             </span>
             <h1 style={{ marginTop: '0.5rem', marginBottom: '0.35rem' }}>
               Santa&apos;s AI Gift Assistant
@@ -141,9 +141,9 @@ export default function GiftAssistant() {
               </>
             ) : (
               <>
-                <strong>Demo Content Notice:</strong>{' '}
+                <strong>Curated Gift Guide:</strong>{' '}
                 {result?.sourceLabel ||
-                  'Gift suggestions currently use demo/fallback recommendations until Amazon Bedrock is enabled in AWS.'}
+                  'Gift suggestions use our budget-aware curator until Amazon Bedrock model access is enabled in AWS.'}
               </>
             )}
           </span>
@@ -281,7 +281,7 @@ export default function GiftAssistant() {
                     {result.budget})
                   </h2>
                   <span className={`pill ${result.isMock ? 'pill-gold' : 'pill-forest'}`}>
-                    {result.isMock ? 'Demo Suggestions' : 'Bedrock AI'}
+                    {result.isMock ? 'Curated Ideas' : 'Bedrock AI'}
                   </span>
                 </div>
 

@@ -108,7 +108,7 @@ export default function Signup() {
         <div className="card auth-card">
           <div className="auth-header">
             <span className="pill pill-forest">
-              {isAwsBackendEnabled ? 'Amazon Cognito' : 'Mock Auth • Demo Mode'}
+              {isAwsBackendEnabled ? 'Amazon Cognito' : 'Secret Kringle Account'}
             </span>
             <h1>{pendingEmail ? 'Verify Your Email' : 'Join the Celebration'}</h1>
             <p>

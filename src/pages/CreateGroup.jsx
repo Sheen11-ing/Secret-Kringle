@@ -124,7 +124,7 @@ export default function CreateGroup() {
               </div>
 
               <div className="organizer-preview-box">
-                <UserCheck size={18} color="#1b4332" />
+                <UserCheck size={18} color="#d6b477" />
                 <div>
                   <strong style={{ display: 'block', fontSize: '0.9rem' }}>
                     Group Organizer: {user.name}
