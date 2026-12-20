@@ -101,14 +101,14 @@ wishlistFn.addEnvironment('GROUP_TABLE_NAME', groupTable.tableName);
 wishlistFn.addEnvironment('DRAW_TABLE_NAME', drawTable.tableName);
 wishlistFn.addEnvironment('WISHLIST_TABLE_NAME', wishlistTable.tableName);
 
-// 7. giftAssistant Lambda — least-privilege Bedrock InvokeModel permission
+// 7. giftAssistant Lambda — least-privilege Bedrock InvokeModel permission for Amazon Nova
 const giftAssistantFn = asFn(backend.giftAssistant);
 giftAssistantFn.addToRolePolicy(
   new iam.PolicyStatement({
     actions: ['bedrock:InvokeModel'],
     resources: [
-      'arn:aws:bedrock:*::foundation-model/*',
-      'arn:aws:bedrock:*:*:inference-profile/*',
+      'arn:aws:bedrock:*::foundation-model/amazon.nova-*',
+      'arn:aws:bedrock:*:*:inference-profile/*.amazon.nova-*',
     ],
   })
 );

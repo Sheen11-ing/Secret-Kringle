@@ -6,8 +6,8 @@ export const giftAssistant = defineFunction({
   resourceGroupName: 'data',
   timeoutSeconds: 20,
   environment: {
-    // Flip to 'true' once Amazon Bedrock model access is enabled in your AWS account
-    ENABLE_BEDROCK: 'false',
+    // Live Amazon Bedrock integration (falls back cleanly to curated catalog if unavailable)
+    ENABLE_BEDROCK: 'true',
     BEDROCK_MODEL_ID: 'amazon.nova-micro-v1:0',
   },
 });
