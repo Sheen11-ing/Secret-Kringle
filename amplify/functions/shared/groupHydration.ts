@@ -1,5 +1,5 @@
 import { BatchGetCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
-import { docClient } from './db';
+import { docClient } from './db.ts';
 import {
   buildInvitePreview,
   hydrateGroupForMember,
@@ -7,7 +7,8 @@ import {
   type GroupRecord,
   type HydratedGroupRecord,
   type SafeUserProfile,
-} from './groupPrivacy';
+} from './groupPrivacy.ts';
+import { normalizeInviteCode } from './matching.ts';
 
 export {
   buildInvitePreview,
@@ -132,32 +133,53 @@ export async function batchGetHasRevealed(
 }
 
 /**
- * Paginated scan for a single group matching an exact invite code.
+ * Strongly consistent paginated scan for a single group matching a normalized invite code.
  */
 export async function findGroupByInviteCode(
   groupTable: string,
-  cleanCode: string
+  inviteCode: string
 ): Promise<GroupRecord | undefined> {
+  const cleanCode = normalizeInviteCode(inviteCode);
   let lastKey: Record<string, unknown> | undefined;
+  let pagesScanned = 0;
+  let itemsEvaluated = 0;
+
   do {
+    pagesScanned += 1;
     const scanRes = await docClient.send(
       new ScanCommand({
         TableName: groupTable,
+        ConsistentRead: true,
         FilterExpression: 'inviteCode = :code',
         ExpressionAttributeValues: { ':code': cleanCode },
         ExclusiveStartKey: lastKey,
       })
     );
+    itemsEvaluated += scanRes.ScannedCount ?? 0;
     const match = scanRes.Items?.[0] as GroupRecord | undefined;
-    if (match) return match;
+    if (match) {
+      console.info('findGroupByInviteCode matched group', {
+        groupTable,
+        groupId: match.id,
+        pagesScanned,
+        itemsEvaluated,
+      });
+      return match;
+    }
     lastKey = scanRes.LastEvaluatedKey as Record<string, unknown> | undefined;
   } while (lastKey);
 
+  console.warn('findGroupByInviteCode did not find matching group', {
+    groupTable,
+    codeLength: cleanCode.length,
+    pagesScanned,
+    itemsEvaluated,
+  });
   return undefined;
 }
 
 /**
- * Paginated scan returning ONLY groups where callerId is in participantIds.
+ * Strongly consistent paginated scan returning ONLY groups where callerId is in participantIds.
  */
 export async function findGroupsForParticipant(
   groupTable: string,
@@ -169,6 +191,7 @@ export async function findGroupsForParticipant(
     const scanRes = await docClient.send(
       new ScanCommand({
         TableName: groupTable,
+        ConsistentRead: true,
         FilterExpression: 'contains(participantIds, :uid)',
         ExpressionAttributeValues: { ':uid': callerId },
         ExclusiveStartKey: lastKey,
