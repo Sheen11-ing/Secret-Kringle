@@ -1,6 +1,6 @@
 import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import type { Handler } from 'aws-lambda';
-import { docClient, getCallerSub, getRequiredEnv } from '../shared/db';
+import { docClient, getCallerSub, getRequiredEnv } from '../shared/db.ts';
 import {
   batchGetHasRevealed,
   batchGetProfiles,
@@ -9,8 +9,8 @@ import {
   hydrateGroupForMember,
   type GroupRecord,
   type HydratedGroupRecord,
-} from '../shared/groupHydration';
-import { generateInviteCode } from '../shared/matching';
+} from '../shared/groupHydration.ts';
+import { generateInviteCode, normalizeInviteCode } from '../shared/matching.ts';
 
 type ManageGroupAction =
   | 'createGroup'
@@ -112,20 +112,37 @@ export const handler: Handler<ManageGroupEvent, HydratedGroupRecord> = async (ev
       })
     );
 
+    console.info('manageGroup createGroup succeeded', {
+      groupTable,
+      groupId: newGroup.id,
+      inviteCodeLength: newGroup.inviteCode.length,
+    });
+
     const profileMap = await batchGetProfiles(profileTable, [callerId], callerId);
     return hydrateGroupForMember(newGroup, callerId, profileMap, false);
   }
   if (args.action === 'lookupByCode') {
-    const cleanCode = args.inviteCode?.trim().toUpperCase() ?? '';
+    const cleanCode = normalizeInviteCode(args.inviteCode ?? '');
     if (!cleanCode) throw new Error('Please enter an invitation code.');
 
     const group = await findGroupByInviteCode(groupTable, cleanCode);
     if (!group) {
+      console.warn('manageGroup lookupByCode not found', {
+        groupTable,
+        codeLength: cleanCode.length,
+      });
       throw new Error(`No group found matching invite code "${cleanCode}".`);
     }
 
     const participantIds = Array.isArray(group.participantIds) ? group.participantIds : [];
-    if (participantIds.includes(callerId)) {
+    const isMember = participantIds.includes(callerId);
+    console.info('manageGroup lookupByCode succeeded', {
+      groupTable,
+      groupId: group.id,
+      isMember,
+    });
+
+    if (isMember) {
       return hydrateForCaller(group, callerId, profileTable, drawTable);
     }
 
@@ -135,11 +152,15 @@ export const handler: Handler<ManageGroupEvent, HydratedGroupRecord> = async (ev
   }
 
   if (args.action === 'joinGroup') {
-    const cleanCode = args.inviteCode?.trim().toUpperCase() ?? '';
+    const cleanCode = normalizeInviteCode(args.inviteCode ?? '');
     if (!cleanCode) throw new Error('Please enter an invitation code.');
 
     const initialGroup = await findGroupByInviteCode(groupTable, cleanCode);
     if (!initialGroup) {
+      console.warn('manageGroup joinGroup not found', {
+        groupTable,
+        codeLength: cleanCode.length,
+      });
       throw new Error(`No group found matching invite code "${cleanCode}".`);
     }
 

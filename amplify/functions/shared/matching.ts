@@ -198,6 +198,15 @@ export function validateMatching(
 }
 
 /**
+ * Normalizes user-entered or pasted invite codes uniformly across create, lookup, and join.
+ */
+export function normalizeInviteCode(inviteCode: string): string {
+  return String(inviteCode ?? '')
+    .replace(/\s+/g, '')
+    .toUpperCase();
+}
+
+/**
  * Generates an invite code matching src/services/groupService.js format (e.g. WINTER4821).
  */
 export function generateInviteCode(groupName: string): string {

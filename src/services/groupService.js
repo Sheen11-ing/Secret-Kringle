@@ -1,6 +1,12 @@
 import { getDataClient, isAwsBackendEnabled, unwrapGraphql } from './amplifyClient';
 import { loadDb, saveDb } from './storage';
 
+function normalizeInviteCode(inviteCode) {
+  return String(inviteCode || '')
+    .replace(/\s+/g, '')
+    .toUpperCase();
+}
+
 function generateInviteCode(groupName) {
   const prefix =
     groupName
@@ -89,7 +95,16 @@ export async function createGroup({
       }),
       'Unable to create group.'
     );
+    if (!created?.id) {
+      throw new Error('Backend did not return the created group record.');
+    }
     return normalizeAwsGroup(created);
+  }
+
+  if (import.meta.env.PROD) {
+    console.warn(
+      '[SecretKringle] AWS Amplify backend is not configured in this production build (amplify_outputs.json missing); createGroup saved to local browser storage only.'
+    );
   }
 
   const db = loadDb();
@@ -113,7 +128,7 @@ export async function createGroup({
 }
 
 export async function lookupGroupByCode(inviteCode) {
-  const cleanCode = inviteCode.trim().toUpperCase();
+  const cleanCode = normalizeInviteCode(inviteCode);
   if (!cleanCode) {
     throw new Error('Please enter an invitation code.');
   }
@@ -127,11 +142,20 @@ export async function lookupGroupByCode(inviteCode) {
       }),
       `No group found matching invite code "${cleanCode}".`
     );
+    if (!found?.id) {
+      throw new Error(`No group found matching invite code "${cleanCode}".`);
+    }
     return normalizeAwsGroup(found);
   }
 
+  if (import.meta.env.PROD) {
+    console.warn(
+      '[SecretKringle] AWS Amplify backend is not configured in this production build (amplify_outputs.json missing); lookupGroupByCode is checking local browser storage only.'
+    );
+  }
+
   const db = loadDb();
-  const group = db.groups.find((g) => g.inviteCode.toUpperCase() === cleanCode);
+  const group = db.groups.find((g) => normalizeInviteCode(g.inviteCode) === cleanCode);
   if (!group) {
     throw new Error(`No group found matching invite code "${cleanCode}".`);
   }
@@ -144,7 +168,7 @@ export async function joinGroup({ inviteCode, userId }) {
     throw new Error('Please log in before joining a group.');
   }
 
-  const cleanCode = inviteCode.trim().toUpperCase();
+  const cleanCode = normalizeInviteCode(inviteCode);
   if (isAwsBackendEnabled) {
     const client = getDataClient();
     const joined = unwrapGraphql(
@@ -154,11 +178,14 @@ export async function joinGroup({ inviteCode, userId }) {
       }),
       `Invalid invitation code "${cleanCode}".`
     );
+    if (!joined?.id) {
+      throw new Error(`Invalid invitation code "${cleanCode}".`);
+    }
     return normalizeAwsGroup(joined);
   }
 
   const db = loadDb();
-  const group = db.groups.find((g) => g.inviteCode.toUpperCase() === cleanCode);
+  const group = db.groups.find((g) => normalizeInviteCode(g.inviteCode) === cleanCode);
 
   if (!group) {
     throw new Error(`Invalid invitation code "${cleanCode}".`);
